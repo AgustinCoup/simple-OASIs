@@ -23,7 +23,7 @@ La respuesta del LLM se imprime tal cual, seguida de una nota recordando que nad
 
 ## Casos de estudio
 
-Aplicación a contratos de Daikon del proyecto 2048 (Java), con verificación ejecutada y resultados: [`docs/casos_de_estudio.md`](docs/casos_de_estudio.md).
+Aplicación a contratos de Daikon del proyecto 2048 (Java), con verificación ejecutada y resultados: [`docs/casos/casos_de_estudio.md`](docs/casos/casos_de_estudio.md).
 
 ## Configuración (variables de entorno)
 

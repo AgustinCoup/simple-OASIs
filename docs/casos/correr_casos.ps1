@@ -17,7 +17,7 @@ $casos = @(
     @{ id = "caso3_board_getEmptyPositions_original"; programa = "docs/casos/Board.java";
        aserto = "Postcondicion de Board.getEmptyPositions(), contrato inferido por Daikon: result != null && result.getClass() == java.util.HashSet.class" },
 
-    # Refinamientos decididos tras la verificacion manual (ver docs/casos_de_estudio.md)
+    # Refinamientos decididos tras la verificacion manual (ver docs/casos/casos_de_estudio.md)
     @{ id = "caso1_cell_mergeWith_refinada"; programa = "docs/casos/Cell.java";
        aserto = "Postcondicion de Cell.mergeWith(Cell other): result != null && this.value == other.value && this.value > 0 && result.value == 2 * this.value" },
     @{ id = "caso2_board_getScore_refinada"; programa = "docs/casos/Board.java";

@@ -3,7 +3,7 @@ package ar.edu.unrc.game2048;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
-// Test para el parche Cell_mergeWith_overflow.patch (ver docs/casos_de_estudio.md, caso 1).
+// Test para el parche Cell_mergeWith_overflow.patch (ver docs/casos/casos_de_estudio.md, caso 1).
 class CellMergeOverflowFixTest {
 
     @Test
