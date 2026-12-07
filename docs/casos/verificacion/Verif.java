@@ -16,9 +16,9 @@ public class Verif {
     // ---- Caso 1: Cell.mergeWith ----
     static boolean A1(Cell t, Cell o, Cell r) {
         int v = t.getValue(), w = o.getValue();
-        return r != null && v == w && (v == 1 || v == 2 || v == 4)
-            && (r.getValue() == 2 || r.getValue() == 4 || r.getValue() == 8)
-            && v < r.getValue() && r.getValue() % v == 0;
+        return r != null && v == w && (v == 2 || v == 4)
+            && (r.getValue() == 4 || r.getValue() == 8)
+            && v < r.getValue();
     }
     static boolean R1(Cell t, Cell o, Cell r) {
         return r != null && t.getValue() == o.getValue() && t.getValue() > 0 && r.getValue() == 2 * t.getValue();
@@ -61,7 +61,7 @@ public class Verif {
     }
 
     public static void main(String[] args) throws Exception {
-        for (int v : new int[]{1, 2, 4, 8, 16, 32}) {
+        for (int v : new int[]{2, 4, 8, 16, 32}) {
             Cell a = new Cell(v), b = new Cell(v);
             Cell r = a.mergeWith(b);
             p("C1 merge(" + v + "," + v + ")", "result=" + r.getValue() + " A1=" + A1(a, b, r) + " R1=" + R1(a, b, r));

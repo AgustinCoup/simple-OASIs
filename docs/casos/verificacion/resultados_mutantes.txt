@@ -1,5 +1,4 @@
 ### ORIGINAL
-C1 merge(1,1) | result=2 A1=true R1=true
 C1 merge(2,2) | result=4 A1=true R1=true
 C1 merge(4,4) | result=8 A1=true R1=true
 C1 merge(8,8) | result=16 A1=false R1=true
@@ -8,13 +7,13 @@ C1 merge(32,32) | result=64 A1=false R1=true
 C2 moveUp sobre 2/2 en columna | getScore=4 A2=true R2=true
 C2 moveLeft sobre 1024,1024 | getScore=2048 A2=false R2=true
 C2 new Board() | getScore=0 A2=true R2=true
-C3 Board(1,"5") | EXCEPCION IllegalArgumentException: Cell value cannot be negative or not a power of two: 5
+C3 Board(1,"5") | EXCEPCION IllegalArgumentException: Cell value must be 0 or a power of two greater than 1: 5
 C3 Board(1,"2") | vacias=[] A3=true R3=true
 C3 Board(2,"0,2;0,0") | vacias=[(0,0), (1,0), (1,1)] A3=true R3=true
 C3 Board(2,"0,0;0,0") | vacias=[(0,0), (0,1), (1,0), (1,1)] A3=true R3=true
 C3 Board(4,"2,0,0,0;0,4,0,0;0,0,0,0;0,0,0,8") | vacias=[(0,1), (0,2), (0,3), (1,0), (1,2), (1,3), (2,0), (2,1), (2,2), (2,3), (3,0), (3,1), (3,2)] A3=true R3=true
 C1b merge(2,4) [valores distintos] | EXCEPCION IllegalArgumentException
-C1b merge(2^30,2^30) | EXCEPCION IllegalArgumentException: Cell value cannot be negative or not a power of two: -2147483648
+C1b merge(2^30,2^30) | EXCEPCION IllegalArgumentException: Cell value must be 0 or a power of two greater than 1: -2147483648
 C2b moveLeft sobre 2,2 | getScore=4
 C3b Board(1,"0") | vacias=[(0,0)]
 C3b Board(2,"2,0;0,0") | vacias=[(0,1), (1,0), (1,1)]
@@ -34,7 +33,6 @@ C3c orden de iteracion, tablero vacio 5x5 | [(2, 1), (4, 3), (0, 0), (2, 2), (4,
 C3c orden de iteracion, tablero vacio 6x6 | [(2, 1), (4, 3), (0, 0), (2, 2), (4, 4), (0, 1), (2, 3), (4, 5), (0, 2), (2, 4), (0, 3), (2, 5), (0, 4), (0, 5), (5, 0), (5, 1), (3, 0), (5, 2), (3, 1), (5, 3), (1, 0), (3, 2), (5, 4), (1, 1), (3, 3), (5, 5), (1, 2), (3, 4), (1, 3), (3, 5), (1, 4), (1, 5), (4, 0), (4, 1), (2, 0), (4, 2)]
 
 ### C1-M1 (*4)
-C1 merge(1,1) | result=4 A1=true R1=false
 C1 merge(2,2) | result=8 A1=true R1=false
 C1 merge(4,4) | result=16 A1=false R1=false
 C1 merge(8,8) | result=32 A1=false R1=false
@@ -43,7 +41,7 @@ C1 merge(32,32) | result=128 A1=false R1=false
 C2 moveUp sobre 2/2 en columna | getScore=8 A2=true R2=true
 C2 moveLeft sobre 1024,1024 | getScore=4096 A2=false R2=true
 C2 new Board() | getScore=0 A2=true R2=true
-C3 Board(1,"5") | EXCEPCION IllegalArgumentException: Cell value cannot be negative or not a power of two: 5
+C3 Board(1,"5") | EXCEPCION IllegalArgumentException: Cell value must be 0 or a power of two greater than 1: 5
 C3 Board(1,"2") | vacias=[] A3=true R3=true
 C3 Board(2,"0,2;0,0") | vacias=[(0,0), (1,0), (1,1)] A3=true R3=true
 C3 Board(2,"0,0;0,0") | vacias=[(0,0), (0,1), (1,0), (1,1)] A3=true R3=true
@@ -68,65 +66,29 @@ C3c orden de iteracion, tablero vacio 4x4 | [(1, 0), (2, 1), (3, 2), (0, 0), (1,
 C3c orden de iteracion, tablero vacio 5x5 | [(2, 1), (4, 3), (0, 0), (2, 2), (4, 4), (0, 1), (2, 3), (0, 2), (2, 4), (0, 3), (0, 4), (3, 0), (3, 1), (1, 0), (3, 2), (1, 1), (3, 3), (1, 2), (3, 4), (1, 3), (1, 4), (4, 0), (4, 1), (2, 0), (4, 2)]
 C3c orden de iteracion, tablero vacio 6x6 | [(2, 1), (4, 3), (0, 0), (2, 2), (4, 4), (0, 1), (2, 3), (4, 5), (0, 2), (2, 4), (0, 3), (2, 5), (0, 4), (0, 5), (5, 0), (5, 1), (3, 0), (5, 2), (3, 1), (5, 3), (1, 0), (3, 2), (5, 4), (1, 1), (3, 3), (5, 5), (1, 2), (3, 4), (1, 3), (3, 5), (1, 4), (1, 5), (4, 0), (4, 1), (2, 0), (4, 2)]
 
-### C1-M2 (v==1?4)
-C1 merge(1,1) | result=4 A1=true R1=false
-C1 merge(2,2) | result=4 A1=true R1=true
+### C1-M2 (siempre 8)
+C1 merge(2,2) | result=8 A1=true R1=false
 C1 merge(4,4) | result=8 A1=true R1=true
-C1 merge(8,8) | result=16 A1=false R1=true
-C1 merge(16,16) | result=32 A1=false R1=true
-C1 merge(32,32) | result=64 A1=false R1=true
-C2 moveUp sobre 2/2 en columna | getScore=4 A2=true R2=true
-C2 moveLeft sobre 1024,1024 | getScore=2048 A2=false R2=true
+C1 merge(8,8) | result=8 A1=false R1=false
+C1 merge(16,16) | result=8 A1=false R1=false
+C1 merge(32,32) | result=8 A1=false R1=false
+C2 moveUp sobre 2/2 en columna | getScore=8 A2=true R2=true
+C2 moveLeft sobre 1024,1024 | getScore=8 A2=true R2=true
 C2 new Board() | getScore=0 A2=true R2=true
-C3 Board(1,"5") | EXCEPCION IllegalArgumentException: Cell value cannot be negative or not a power of two: 5
+C3 Board(1,"5") | EXCEPCION IllegalArgumentException: Cell value must be 0 or a power of two greater than 1: 5
 C3 Board(1,"2") | vacias=[] A3=true R3=true
 C3 Board(2,"0,2;0,0") | vacias=[(0,0), (1,0), (1,1)] A3=true R3=true
 C3 Board(2,"0,0;0,0") | vacias=[(0,0), (0,1), (1,0), (1,1)] A3=true R3=true
 C3 Board(4,"2,0,0,0;0,4,0,0;0,0,0,0;0,0,0,8") | vacias=[(0,1), (0,2), (0,3), (1,0), (1,2), (1,3), (2,0), (2,1), (2,2), (2,3), (3,0), (3,1), (3,2)] A3=true R3=true
 C1b merge(2,4) [valores distintos] | EXCEPCION IllegalArgumentException
-C1b merge(2^30,2^30) | EXCEPCION IllegalArgumentException: Cell value cannot be negative or not a power of two: -2147483648
-C2b moveLeft sobre 2,2 | getScore=4
+C1b merge(2^30,2^30) | result=8 R1=false
+C2b moveLeft sobre 2,2 | getScore=8
 C3b Board(1,"0") | vacias=[(0,0)]
 C3b Board(2,"2,0;0,0") | vacias=[(0,1), (1,0), (1,1)]
 C3b Board(2,"2,2;0,0").moveLeft() | devuelve=true cantidad_vacias=2
 C3b Board(2, DeterministicRandom[0, 95, 0, 5]) | tablero=Score: 0 / +-----+-----+ / |    2|     | / +-----+-----+ / |    4|     | / +-----+-----+ vacias=[(0,1), (1,1)]
 C3b Board(2, DeterministicRandom[1, 50, 1, 50]) | tablero=Score: 0 / +-----+-----+ / |    2|     | / +-----+-----+ / |     |    2| / +-----+-----+ vacias=[(0,1), (1,0)]
-C2c getScore tras moveLeft(2,2) | score_antes=4 resultado=4 score_despues=4 R2=true R2pura=true
-C2c getScore en new Board() | score_antes=0 resultado=0 score_despues=0 R2=true R2pura=true
-C3c Board(2,"2,0;0,0") | vacias=[(0,1), (1,0), (1,1)] clase=HashSet modificable R3=true
-C3c Board(2,"2,0;2,2") | vacias=[(0,1)] clase=HashSet modificable R3=true
-C3c Board(4,"2,2,2,2;2,2,2,2;2,2,2,2;2,2,2,0") | vacias=[(3,3)] clase=HashSet modificable R3=true
-C3c Board(2,"0,2;4,0") | vacias=[(0,0), (1,1)] clase=HashSet modificable R3=true
-C3c orden de iteracion, tablero vacio 2x2 | [(1, 0), (0, 0), (1, 1), (0, 1)]
-C3c orden de iteracion, tablero vacio 3x3 | [(1, 0), (2, 1), (0, 0), (1, 1), (2, 2), (0, 1), (1, 2), (0, 2), (2, 0)]
-C3c orden de iteracion, tablero vacio 4x4 | [(1, 0), (2, 1), (3, 2), (0, 0), (1, 1), (2, 2), (3, 3), (0, 1), (1, 2), (2, 3), (0, 2), (1, 3), (0, 3), (3, 0), (2, 0), (3, 1)]
-C3c orden de iteracion, tablero vacio 5x5 | [(2, 1), (4, 3), (0, 0), (2, 2), (4, 4), (0, 1), (2, 3), (0, 2), (2, 4), (0, 3), (0, 4), (3, 0), (3, 1), (1, 0), (3, 2), (1, 1), (3, 3), (1, 2), (3, 4), (1, 3), (1, 4), (4, 0), (4, 1), (2, 0), (4, 2)]
-C3c orden de iteracion, tablero vacio 6x6 | [(2, 1), (4, 3), (0, 0), (2, 2), (4, 4), (0, 1), (2, 3), (4, 5), (0, 2), (2, 4), (0, 3), (2, 5), (0, 4), (0, 5), (5, 0), (5, 1), (3, 0), (5, 2), (3, 1), (5, 3), (1, 0), (3, 2), (5, 4), (1, 1), (3, 3), (5, 5), (1, 2), (3, 4), (1, 3), (3, 5), (1, 4), (1, 5), (4, 0), (4, 1), (2, 0), (4, 2)]
-
-### C1-M3 (v==1?8)
-C1 merge(1,1) | result=8 A1=true R1=false
-C1 merge(2,2) | result=4 A1=true R1=true
-C1 merge(4,4) | result=8 A1=true R1=true
-C1 merge(8,8) | result=16 A1=false R1=true
-C1 merge(16,16) | result=32 A1=false R1=true
-C1 merge(32,32) | result=64 A1=false R1=true
-C2 moveUp sobre 2/2 en columna | getScore=4 A2=true R2=true
-C2 moveLeft sobre 1024,1024 | getScore=2048 A2=false R2=true
-C2 new Board() | getScore=0 A2=true R2=true
-C3 Board(1,"5") | EXCEPCION IllegalArgumentException: Cell value cannot be negative or not a power of two: 5
-C3 Board(1,"2") | vacias=[] A3=true R3=true
-C3 Board(2,"0,2;0,0") | vacias=[(0,0), (1,0), (1,1)] A3=true R3=true
-C3 Board(2,"0,0;0,0") | vacias=[(0,0), (0,1), (1,0), (1,1)] A3=true R3=true
-C3 Board(4,"2,0,0,0;0,4,0,0;0,0,0,0;0,0,0,8") | vacias=[(0,1), (0,2), (0,3), (1,0), (1,2), (1,3), (2,0), (2,1), (2,2), (2,3), (3,0), (3,1), (3,2)] A3=true R3=true
-C1b merge(2,4) [valores distintos] | EXCEPCION IllegalArgumentException
-C1b merge(2^30,2^30) | EXCEPCION IllegalArgumentException: Cell value cannot be negative or not a power of two: -2147483648
-C2b moveLeft sobre 2,2 | getScore=4
-C3b Board(1,"0") | vacias=[(0,0)]
-C3b Board(2,"2,0;0,0") | vacias=[(0,1), (1,0), (1,1)]
-C3b Board(2,"2,2;0,0").moveLeft() | devuelve=true cantidad_vacias=2
-C3b Board(2, DeterministicRandom[0, 95, 0, 5]) | tablero=Score: 0 / +-----+-----+ / |    2|     | / +-----+-----+ / |    4|     | / +-----+-----+ vacias=[(0,1), (1,1)]
-C3b Board(2, DeterministicRandom[1, 50, 1, 50]) | tablero=Score: 0 / +-----+-----+ / |    2|     | / +-----+-----+ / |     |    2| / +-----+-----+ vacias=[(0,1), (1,0)]
-C2c getScore tras moveLeft(2,2) | score_antes=4 resultado=4 score_despues=4 R2=true R2pura=true
+C2c getScore tras moveLeft(2,2) | score_antes=8 resultado=8 score_despues=8 R2=true R2pura=true
 C2c getScore en new Board() | score_antes=0 resultado=0 score_despues=0 R2=true R2pura=true
 C3c Board(2,"2,0;0,0") | vacias=[(0,1), (1,0), (1,1)] clase=HashSet modificable R3=true
 C3c Board(2,"2,0;2,2") | vacias=[(0,1)] clase=HashSet modificable R3=true
@@ -139,7 +101,6 @@ C3c orden de iteracion, tablero vacio 5x5 | [(2, 1), (4, 3), (0, 0), (2, 2), (4,
 C3c orden de iteracion, tablero vacio 6x6 | [(2, 1), (4, 3), (0, 0), (2, 2), (4, 4), (0, 1), (2, 3), (4, 5), (0, 2), (2, 4), (0, 3), (2, 5), (0, 4), (0, 5), (5, 0), (5, 1), (3, 0), (5, 2), (3, 1), (5, 3), (1, 0), (3, 2), (5, 4), (1, 1), (3, 3), (5, 5), (1, 2), (3, 4), (1, 3), (3, 5), (1, 4), (1, 5), (4, 0), (4, 1), (2, 0), (4, 2)]
 
 ### C2-M1 (move: suma operando)
-C1 merge(1,1) | result=2 A1=true R1=true
 C1 merge(2,2) | result=4 A1=true R1=true
 C1 merge(4,4) | result=8 A1=true R1=true
 C1 merge(8,8) | result=16 A1=false R1=true
@@ -148,13 +109,13 @@ C1 merge(32,32) | result=64 A1=false R1=true
 C2 moveUp sobre 2/2 en columna | getScore=2 A2=true R2=true
 C2 moveLeft sobre 1024,1024 | getScore=1024 A2=true R2=true
 C2 new Board() | getScore=0 A2=true R2=true
-C3 Board(1,"5") | EXCEPCION IllegalArgumentException: Cell value cannot be negative or not a power of two: 5
+C3 Board(1,"5") | EXCEPCION IllegalArgumentException: Cell value must be 0 or a power of two greater than 1: 5
 C3 Board(1,"2") | vacias=[] A3=true R3=true
 C3 Board(2,"0,2;0,0") | vacias=[(0,0), (1,0), (1,1)] A3=true R3=true
 C3 Board(2,"0,0;0,0") | vacias=[(0,0), (0,1), (1,0), (1,1)] A3=true R3=true
 C3 Board(4,"2,0,0,0;0,4,0,0;0,0,0,0;0,0,0,8") | vacias=[(0,1), (0,2), (0,3), (1,0), (1,2), (1,3), (2,0), (2,1), (2,2), (2,3), (3,0), (3,1), (3,2)] A3=true R3=true
 C1b merge(2,4) [valores distintos] | EXCEPCION IllegalArgumentException
-C1b merge(2^30,2^30) | EXCEPCION IllegalArgumentException: Cell value cannot be negative or not a power of two: -2147483648
+C1b merge(2^30,2^30) | EXCEPCION IllegalArgumentException: Cell value must be 0 or a power of two greater than 1: -2147483648
 C2b moveLeft sobre 2,2 | getScore=2
 C3b Board(1,"0") | vacias=[(0,0)]
 C3b Board(2,"2,0;0,0") | vacias=[(0,1), (1,0), (1,1)]
@@ -174,7 +135,6 @@ C3c orden de iteracion, tablero vacio 5x5 | [(2, 1), (4, 3), (0, 0), (2, 2), (4,
 C3c orden de iteracion, tablero vacio 6x6 | [(2, 1), (4, 3), (0, 0), (2, 2), (4, 4), (0, 1), (2, 3), (4, 5), (0, 2), (2, 4), (0, 3), (2, 5), (0, 4), (0, 5), (5, 0), (5, 1), (3, 0), (5, 2), (3, 1), (5, 3), (1, 0), (3, 2), (5, 4), (1, 1), (3, 3), (5, 5), (1, 2), (3, 4), (1, 3), (3, 5), (1, 4), (1, 5), (4, 0), (4, 1), (2, 0), (4, 2)]
 
 ### C2-M2 (move: suma 0)
-C1 merge(1,1) | result=2 A1=true R1=true
 C1 merge(2,2) | result=4 A1=true R1=true
 C1 merge(4,4) | result=8 A1=true R1=true
 C1 merge(8,8) | result=16 A1=false R1=true
@@ -183,13 +143,13 @@ C1 merge(32,32) | result=64 A1=false R1=true
 C2 moveUp sobre 2/2 en columna | getScore=0 A2=true R2=true
 C2 moveLeft sobre 1024,1024 | getScore=0 A2=true R2=true
 C2 new Board() | getScore=0 A2=true R2=true
-C3 Board(1,"5") | EXCEPCION IllegalArgumentException: Cell value cannot be negative or not a power of two: 5
+C3 Board(1,"5") | EXCEPCION IllegalArgumentException: Cell value must be 0 or a power of two greater than 1: 5
 C3 Board(1,"2") | vacias=[] A3=true R3=true
 C3 Board(2,"0,2;0,0") | vacias=[(0,0), (1,0), (1,1)] A3=true R3=true
 C3 Board(2,"0,0;0,0") | vacias=[(0,0), (0,1), (1,0), (1,1)] A3=true R3=true
 C3 Board(4,"2,0,0,0;0,4,0,0;0,0,0,0;0,0,0,8") | vacias=[(0,1), (0,2), (0,3), (1,0), (1,2), (1,3), (2,0), (2,1), (2,2), (2,3), (3,0), (3,1), (3,2)] A3=true R3=true
 C1b merge(2,4) [valores distintos] | EXCEPCION IllegalArgumentException
-C1b merge(2^30,2^30) | EXCEPCION IllegalArgumentException: Cell value cannot be negative or not a power of two: -2147483648
+C1b merge(2^30,2^30) | EXCEPCION IllegalArgumentException: Cell value must be 0 or a power of two greater than 1: -2147483648
 C2b moveLeft sobre 2,2 | getScore=0
 C3b Board(1,"0") | vacias=[(0,0)]
 C3b Board(2,"2,0;0,0") | vacias=[(0,1), (1,0), (1,1)]
@@ -209,7 +169,6 @@ C3c orden de iteracion, tablero vacio 5x5 | [(2, 1), (4, 3), (0, 0), (2, 2), (4,
 C3c orden de iteracion, tablero vacio 6x6 | [(2, 1), (4, 3), (0, 0), (2, 2), (4, 4), (0, 1), (2, 3), (4, 5), (0, 2), (2, 4), (0, 3), (2, 5), (0, 4), (0, 5), (5, 0), (5, 1), (3, 0), (5, 2), (3, 1), (5, 3), (1, 0), (3, 2), (5, 4), (1, 1), (3, 3), (5, 5), (1, 2), (3, 4), (1, 3), (3, 5), (1, 4), (1, 5), (4, 0), (4, 1), (2, 0), (4, 2)]
 
 ### C2-M3 (addRandomTile suma)
-C1 merge(1,1) | result=2 A1=true R1=true
 C1 merge(2,2) | result=4 A1=true R1=true
 C1 merge(4,4) | result=8 A1=true R1=true
 C1 merge(8,8) | result=16 A1=false R1=true
@@ -218,20 +177,20 @@ C1 merge(32,32) | result=64 A1=false R1=true
 C2 moveUp sobre 2/2 en columna | getScore=6 A2=true R2=true
 C2 moveLeft sobre 1024,1024 | getScore=2050 A2=false R2=true
 C2 new Board() | getScore=4 A2=true R2=true
-C3 Board(1,"5") | EXCEPCION IllegalArgumentException: Cell value cannot be negative or not a power of two: 5
+C3 Board(1,"5") | EXCEPCION IllegalArgumentException: Cell value must be 0 or a power of two greater than 1: 5
 C3 Board(1,"2") | vacias=[] A3=true R3=true
 C3 Board(2,"0,2;0,0") | vacias=[(0,0), (1,0), (1,1)] A3=true R3=true
 C3 Board(2,"0,0;0,0") | vacias=[(0,0), (0,1), (1,0), (1,1)] A3=true R3=true
 C3 Board(4,"2,0,0,0;0,4,0,0;0,0,0,0;0,0,0,8") | vacias=[(0,1), (0,2), (0,3), (1,0), (1,2), (1,3), (2,0), (2,1), (2,2), (2,3), (3,0), (3,1), (3,2)] A3=true R3=true
 C1b merge(2,4) [valores distintos] | EXCEPCION IllegalArgumentException
-C1b merge(2^30,2^30) | EXCEPCION IllegalArgumentException: Cell value cannot be negative or not a power of two: -2147483648
+C1b merge(2^30,2^30) | EXCEPCION IllegalArgumentException: Cell value must be 0 or a power of two greater than 1: -2147483648
 C2b moveLeft sobre 2,2 | getScore=6
 C3b Board(1,"0") | vacias=[(0,0)]
 C3b Board(2,"2,0;0,0") | vacias=[(0,1), (1,0), (1,1)]
 C3b Board(2,"2,2;0,0").moveLeft() | devuelve=true cantidad_vacias=2
 C3b Board(2, DeterministicRandom[0, 95, 0, 5]) | tablero=Score: 6 / +-----+-----+ / |    2|     | / +-----+-----+ / |    4|     | / +-----+-----+ vacias=[(0,1), (1,1)]
 C3b Board(2, DeterministicRandom[1, 50, 1, 50]) | tablero=Score: 4 / +-----+-----+ / |    2|     | / +-----+-----+ / |     |    2| / +-----+-----+ vacias=[(0,1), (1,0)]
-C2c getScore tras moveLeft(2,2) | score_antes=6 resultado=6 score_despues=6 R2=true R2pura=true
+C2c getScore tras moveLeft(2,2) | score_antes=8 resultado=8 score_despues=8 R2=true R2pura=true
 C2c getScore en new Board() | score_antes=4 resultado=4 score_despues=4 R2=true R2pura=true
 C3c Board(2,"2,0;0,0") | vacias=[(0,1), (1,0), (1,1)] clase=HashSet modificable R3=true
 C3c Board(2,"2,0;2,2") | vacias=[(0,1)] clase=HashSet modificable R3=true
@@ -244,7 +203,6 @@ C3c orden de iteracion, tablero vacio 5x5 | [(2, 1), (4, 3), (0, 0), (2, 2), (4,
 C3c orden de iteracion, tablero vacio 6x6 | [(2, 1), (4, 3), (0, 0), (2, 2), (4, 4), (0, 1), (2, 3), (4, 5), (0, 2), (2, 4), (0, 3), (2, 5), (0, 4), (0, 5), (5, 0), (5, 1), (3, 0), (5, 2), (3, 1), (5, 3), (1, 0), (3, 2), (5, 4), (1, 1), (3, 3), (5, 5), (1, 2), (3, 4), (1, 3), (3, 5), (1, 4), (1, 5), (4, 0), (4, 1), (2, 0), (4, 2)]
 
 ### C2-G1 (getScore: return 0)
-C1 merge(1,1) | result=2 A1=true R1=true
 C1 merge(2,2) | result=4 A1=true R1=true
 C1 merge(4,4) | result=8 A1=true R1=true
 C1 merge(8,8) | result=16 A1=false R1=true
@@ -253,13 +211,13 @@ C1 merge(32,32) | result=64 A1=false R1=true
 C2 moveUp sobre 2/2 en columna | getScore=0 A2=false R2=false
 C2 moveLeft sobre 1024,1024 | getScore=0 A2=false R2=false
 C2 new Board() | getScore=0 A2=true R2=true
-C3 Board(1,"5") | EXCEPCION IllegalArgumentException: Cell value cannot be negative or not a power of two: 5
+C3 Board(1,"5") | EXCEPCION IllegalArgumentException: Cell value must be 0 or a power of two greater than 1: 5
 C3 Board(1,"2") | vacias=[] A3=true R3=true
 C3 Board(2,"0,2;0,0") | vacias=[(0,0), (1,0), (1,1)] A3=true R3=true
 C3 Board(2,"0,0;0,0") | vacias=[(0,0), (0,1), (1,0), (1,1)] A3=true R3=true
 C3 Board(4,"2,0,0,0;0,4,0,0;0,0,0,0;0,0,0,8") | vacias=[(0,1), (0,2), (0,3), (1,0), (1,2), (1,3), (2,0), (2,1), (2,2), (2,3), (3,0), (3,1), (3,2)] A3=true R3=true
 C1b merge(2,4) [valores distintos] | EXCEPCION IllegalArgumentException
-C1b merge(2^30,2^30) | EXCEPCION IllegalArgumentException: Cell value cannot be negative or not a power of two: -2147483648
+C1b merge(2^30,2^30) | EXCEPCION IllegalArgumentException: Cell value must be 0 or a power of two greater than 1: -2147483648
 C2b moveLeft sobre 2,2 | getScore=0
 C3b Board(1,"0") | vacias=[(0,0)]
 C3b Board(2,"2,0;0,0") | vacias=[(0,1), (1,0), (1,1)]
@@ -279,7 +237,6 @@ C3c orden de iteracion, tablero vacio 5x5 | [(2, 1), (4, 3), (0, 0), (2, 2), (4,
 C3c orden de iteracion, tablero vacio 6x6 | [(2, 1), (4, 3), (0, 0), (2, 2), (4, 4), (0, 1), (2, 3), (4, 5), (0, 2), (2, 4), (0, 3), (2, 5), (0, 4), (0, 5), (5, 0), (5, 1), (3, 0), (5, 2), (3, 1), (5, 3), (1, 0), (3, 2), (5, 4), (1, 1), (3, 3), (5, 5), (1, 2), (3, 4), (1, 3), (3, 5), (1, 4), (1, 5), (4, 0), (4, 1), (2, 0), (4, 2)]
 
 ### C2-G2 (getScore: score+1)
-C1 merge(1,1) | result=2 A1=true R1=true
 C1 merge(2,2) | result=4 A1=true R1=true
 C1 merge(4,4) | result=8 A1=true R1=true
 C1 merge(8,8) | result=16 A1=false R1=true
@@ -288,13 +245,13 @@ C1 merge(32,32) | result=64 A1=false R1=true
 C2 moveUp sobre 2/2 en columna | getScore=5 A2=false R2=false
 C2 moveLeft sobre 1024,1024 | getScore=2049 A2=false R2=false
 C2 new Board() | getScore=1 A2=false R2=false
-C3 Board(1,"5") | EXCEPCION IllegalArgumentException: Cell value cannot be negative or not a power of two: 5
+C3 Board(1,"5") | EXCEPCION IllegalArgumentException: Cell value must be 0 or a power of two greater than 1: 5
 C3 Board(1,"2") | vacias=[] A3=true R3=true
 C3 Board(2,"0,2;0,0") | vacias=[(0,0), (1,0), (1,1)] A3=true R3=true
 C3 Board(2,"0,0;0,0") | vacias=[(0,0), (0,1), (1,0), (1,1)] A3=true R3=true
 C3 Board(4,"2,0,0,0;0,4,0,0;0,0,0,0;0,0,0,8") | vacias=[(0,1), (0,2), (0,3), (1,0), (1,2), (1,3), (2,0), (2,1), (2,2), (2,3), (3,0), (3,1), (3,2)] A3=true R3=true
 C1b merge(2,4) [valores distintos] | EXCEPCION IllegalArgumentException
-C1b merge(2^30,2^30) | EXCEPCION IllegalArgumentException: Cell value cannot be negative or not a power of two: -2147483648
+C1b merge(2^30,2^30) | EXCEPCION IllegalArgumentException: Cell value must be 0 or a power of two greater than 1: -2147483648
 C2b moveLeft sobre 2,2 | getScore=5
 C3b Board(1,"0") | vacias=[(0,0)]
 C3b Board(2,"2,0;0,0") | vacias=[(0,1), (1,0), (1,1)]
@@ -314,7 +271,6 @@ C3c orden de iteracion, tablero vacio 5x5 | [(2, 1), (4, 3), (0, 0), (2, 2), (4,
 C3c orden de iteracion, tablero vacio 6x6 | [(2, 1), (4, 3), (0, 0), (2, 2), (4, 4), (0, 1), (2, 3), (4, 5), (0, 2), (2, 4), (0, 3), (2, 5), (0, 4), (0, 5), (5, 0), (5, 1), (3, 0), (5, 2), (3, 1), (5, 3), (1, 0), (3, 2), (5, 4), (1, 1), (3, 3), (5, 5), (1, 2), (3, 4), (1, 3), (3, 5), (1, 4), (1, 5), (4, 0), (4, 1), (2, 0), (4, 2)]
 
 ### C3-M1 (!isEmpty)
-C1 merge(1,1) | result=2 A1=true R1=true
 C1 merge(2,2) | result=4 A1=true R1=true
 C1 merge(4,4) | result=8 A1=true R1=true
 C1 merge(8,8) | result=16 A1=false R1=true
@@ -323,13 +279,13 @@ C1 merge(32,32) | result=64 A1=false R1=true
 C2 moveUp sobre 2/2 en columna | getScore=4 A2=true R2=true
 C2 moveLeft sobre 1024,1024 | getScore=2048 A2=false R2=true
 C2 new Board() | getScore=0 A2=true R2=true
-C3 Board(1,"5") | EXCEPCION IllegalArgumentException: Cell value cannot be negative or not a power of two: 5
+C3 Board(1,"5") | EXCEPCION IllegalArgumentException: Cell value must be 0 or a power of two greater than 1: 5
 C3 Board(1,"2") | vacias=[(0,0)] A3=true R3=false
 C3 Board(2,"0,2;0,0") | vacias=[(0,1)] A3=true R3=false
 C3 Board(2,"0,0;0,0") | vacias=[] A3=true R3=false
 C3 Board(4,"2,0,0,0;0,4,0,0;0,0,0,0;0,0,0,8") | vacias=[(0,0), (1,1), (3,3)] A3=true R3=false
 C1b merge(2,4) [valores distintos] | EXCEPCION IllegalArgumentException
-C1b merge(2^30,2^30) | EXCEPCION IllegalArgumentException: Cell value cannot be negative or not a power of two: -2147483648
+C1b merge(2^30,2^30) | EXCEPCION IllegalArgumentException: Cell value must be 0 or a power of two greater than 1: -2147483648
 C2b moveLeft sobre 2,2 | getScore=4
 C3b Board(1,"0") | vacias=[]
 C3b Board(2,"2,0;0,0") | vacias=[(0,0)]
@@ -349,7 +305,6 @@ C3c orden de iteracion, tablero vacio 5x5 | []
 C3c orden de iteracion, tablero vacio 6x6 | []
 
 ### C3-M2 (Position(c,r))
-C1 merge(1,1) | result=2 A1=true R1=true
 C1 merge(2,2) | result=4 A1=true R1=true
 C1 merge(4,4) | result=8 A1=true R1=true
 C1 merge(8,8) | result=16 A1=false R1=true
@@ -358,13 +313,13 @@ C1 merge(32,32) | result=64 A1=false R1=true
 C2 moveUp sobre 2/2 en columna | getScore=4 A2=true R2=true
 C2 moveLeft sobre 1024,1024 | getScore=2048 A2=false R2=true
 C2 new Board() | getScore=0 A2=true R2=true
-C3 Board(1,"5") | EXCEPCION IllegalArgumentException: Cell value cannot be negative or not a power of two: 5
+C3 Board(1,"5") | EXCEPCION IllegalArgumentException: Cell value must be 0 or a power of two greater than 1: 5
 C3 Board(1,"2") | vacias=[] A3=true R3=true
 C3 Board(2,"0,2;0,0") | vacias=[(0,0), (0,1), (1,1)] A3=true R3=false
 C3 Board(2,"0,0;0,0") | vacias=[(0,0), (0,1), (1,0), (1,1)] A3=true R3=true
 C3 Board(4,"2,0,0,0;0,4,0,0;0,0,0,0;0,0,0,8") | vacias=[(0,1), (0,2), (0,3), (1,0), (1,2), (1,3), (2,0), (2,1), (2,2), (2,3), (3,0), (3,1), (3,2)] A3=true R3=true
 C1b merge(2,4) [valores distintos] | EXCEPCION IllegalArgumentException
-C1b merge(2^30,2^30) | EXCEPCION IllegalArgumentException: Cell value cannot be negative or not a power of two: -2147483648
+C1b merge(2^30,2^30) | EXCEPCION IllegalArgumentException: Cell value must be 0 or a power of two greater than 1: -2147483648
 C2b moveLeft sobre 2,2 | getScore=4
 C3b Board(1,"0") | vacias=[(0,0)]
 C3b Board(2,"2,0;0,0") | vacias=[(0,1), (1,0), (1,1)]
@@ -384,7 +339,6 @@ C3c orden de iteracion, tablero vacio 5x5 | [(2, 1), (4, 3), (0, 0), (2, 2), (4,
 C3c orden de iteracion, tablero vacio 6x6 | [(2, 1), (4, 3), (0, 0), (2, 2), (4, 4), (0, 1), (2, 3), (4, 5), (0, 2), (2, 4), (0, 3), (2, 5), (0, 4), (0, 5), (5, 0), (5, 1), (3, 0), (5, 2), (3, 1), (5, 3), (1, 0), (3, 2), (5, 4), (1, 1), (3, 3), (5, 5), (1, 2), (3, 4), (1, 3), (3, 5), (1, 4), (1, 5), (4, 0), (4, 1), (2, 0), (4, 2)]
 
 ### C3-M3 (size-1)
-C1 merge(1,1) | result=2 A1=true R1=true
 C1 merge(2,2) | result=4 A1=true R1=true
 C1 merge(4,4) | result=8 A1=true R1=true
 C1 merge(8,8) | result=16 A1=false R1=true
@@ -393,13 +347,13 @@ C1 merge(32,32) | result=64 A1=false R1=true
 C2 moveUp sobre 2/2 en columna | getScore=4 A2=true R2=true
 C2 moveLeft sobre 1024,1024 | getScore=2048 A2=false R2=true
 C2 new Board() | getScore=0 A2=true R2=true
-C3 Board(1,"5") | EXCEPCION IllegalArgumentException: Cell value cannot be negative or not a power of two: 5
+C3 Board(1,"5") | EXCEPCION IllegalArgumentException: Cell value must be 0 or a power of two greater than 1: 5
 C3 Board(1,"2") | vacias=[] A3=true R3=true
 C3 Board(2,"0,2;0,0") | vacias=[(0,0)] A3=true R3=false
 C3 Board(2,"0,0;0,0") | vacias=[(0,0)] A3=true R3=false
 C3 Board(4,"2,0,0,0;0,4,0,0;0,0,0,0;0,0,0,8") | vacias=[(0,1), (0,2), (1,0), (1,2), (2,0), (2,1), (2,2)] A3=true R3=false
 C1b merge(2,4) [valores distintos] | EXCEPCION IllegalArgumentException
-C1b merge(2^30,2^30) | EXCEPCION IllegalArgumentException: Cell value cannot be negative or not a power of two: -2147483648
+C1b merge(2^30,2^30) | EXCEPCION IllegalArgumentException: Cell value must be 0 or a power of two greater than 1: -2147483648
 C2b moveLeft sobre 2,2 | getScore=4
 C3b Board(1,"0") | vacias=[]
 C3b Board(2,"2,0;0,0") | vacias=[]
@@ -419,7 +373,6 @@ C3c orden de iteracion, tablero vacio 5x5 | [(1, 0), (2, 1), (3, 2), (0, 0), (1,
 C3c orden de iteracion, tablero vacio 6x6 | [(2, 1), (4, 3), (0, 0), (2, 2), (4, 4), (0, 1), (2, 3), (0, 2), (2, 4), (0, 3), (0, 4), (3, 0), (3, 1), (1, 0), (3, 2), (1, 1), (3, 3), (1, 2), (3, 4), (1, 3), (1, 4), (4, 0), (4, 1), (2, 0), (4, 2)]
 
 ### C1-X1 (sin guarda canMergeWith)
-C1 merge(1,1) | result=2 A1=true R1=true
 C1 merge(2,2) | result=4 A1=true R1=true
 C1 merge(4,4) | result=8 A1=true R1=true
 C1 merge(8,8) | result=16 A1=false R1=true
@@ -428,13 +381,13 @@ C1 merge(32,32) | result=64 A1=false R1=true
 C2 moveUp sobre 2/2 en columna | getScore=4 A2=true R2=true
 C2 moveLeft sobre 1024,1024 | getScore=2048 A2=false R2=true
 C2 new Board() | getScore=0 A2=true R2=true
-C3 Board(1,"5") | EXCEPCION IllegalArgumentException: Cell value cannot be negative or not a power of two: 5
+C3 Board(1,"5") | EXCEPCION IllegalArgumentException: Cell value must be 0 or a power of two greater than 1: 5
 C3 Board(1,"2") | vacias=[] A3=true R3=true
 C3 Board(2,"0,2;0,0") | vacias=[(0,0), (1,0), (1,1)] A3=true R3=true
 C3 Board(2,"0,0;0,0") | vacias=[(0,0), (0,1), (1,0), (1,1)] A3=true R3=true
 C3 Board(4,"2,0,0,0;0,4,0,0;0,0,0,0;0,0,0,8") | vacias=[(0,1), (0,2), (0,3), (1,0), (1,2), (1,3), (2,0), (2,1), (2,2), (2,3), (3,0), (3,1), (3,2)] A3=true R3=true
 C1b merge(2,4) [valores distintos] | result=4 R1=false
-C1b merge(2^30,2^30) | EXCEPCION IllegalArgumentException: Cell value cannot be negative or not a power of two: -2147483648
+C1b merge(2^30,2^30) | EXCEPCION IllegalArgumentException: Cell value must be 0 or a power of two greater than 1: -2147483648
 C2b moveLeft sobre 2,2 | getScore=4
 C3b Board(1,"0") | vacias=[(0,0)]
 C3b Board(2,"2,0;0,0") | vacias=[(0,1), (1,0), (1,1)]
@@ -454,7 +407,6 @@ C3c orden de iteracion, tablero vacio 5x5 | [(2, 1), (4, 3), (0, 0), (2, 2), (4,
 C3c orden de iteracion, tablero vacio 6x6 | [(2, 1), (4, 3), (0, 0), (2, 2), (4, 4), (0, 1), (2, 3), (4, 5), (0, 2), (2, 4), (0, 3), (2, 5), (0, 4), (0, 5), (5, 0), (5, 1), (3, 0), (5, 2), (3, 1), (5, 3), (1, 0), (3, 2), (5, 4), (1, 1), (3, 3), (5, 5), (1, 2), (3, 4), (1, 3), (3, 5), (1, 4), (1, 5), (4, 0), (4, 1), (2, 0), (4, 2)]
 
 ### C1-X2 (value << 1)
-C1 merge(1,1) | result=2 A1=true R1=true
 C1 merge(2,2) | result=4 A1=true R1=true
 C1 merge(4,4) | result=8 A1=true R1=true
 C1 merge(8,8) | result=16 A1=false R1=true
@@ -463,13 +415,13 @@ C1 merge(32,32) | result=64 A1=false R1=true
 C2 moveUp sobre 2/2 en columna | getScore=4 A2=true R2=true
 C2 moveLeft sobre 1024,1024 | getScore=2048 A2=false R2=true
 C2 new Board() | getScore=0 A2=true R2=true
-C3 Board(1,"5") | EXCEPCION IllegalArgumentException: Cell value cannot be negative or not a power of two: 5
+C3 Board(1,"5") | EXCEPCION IllegalArgumentException: Cell value must be 0 or a power of two greater than 1: 5
 C3 Board(1,"2") | vacias=[] A3=true R3=true
 C3 Board(2,"0,2;0,0") | vacias=[(0,0), (1,0), (1,1)] A3=true R3=true
 C3 Board(2,"0,0;0,0") | vacias=[(0,0), (0,1), (1,0), (1,1)] A3=true R3=true
 C3 Board(4,"2,0,0,0;0,4,0,0;0,0,0,0;0,0,0,8") | vacias=[(0,1), (0,2), (0,3), (1,0), (1,2), (1,3), (2,0), (2,1), (2,2), (2,3), (3,0), (3,1), (3,2)] A3=true R3=true
 C1b merge(2,4) [valores distintos] | EXCEPCION IllegalArgumentException
-C1b merge(2^30,2^30) | EXCEPCION IllegalArgumentException: Cell value cannot be negative or not a power of two: -2147483648
+C1b merge(2^30,2^30) | EXCEPCION IllegalArgumentException: Cell value must be 0 or a power of two greater than 1: -2147483648
 C2b moveLeft sobre 2,2 | getScore=4
 C3b Board(1,"0") | vacias=[(0,0)]
 C3b Board(2,"2,0;0,0") | vacias=[(0,1), (1,0), (1,1)]
@@ -489,7 +441,6 @@ C3c orden de iteracion, tablero vacio 5x5 | [(2, 1), (4, 3), (0, 0), (2, 2), (4,
 C3c orden de iteracion, tablero vacio 6x6 | [(2, 1), (4, 3), (0, 0), (2, 2), (4, 4), (0, 1), (2, 3), (4, 5), (0, 2), (2, 4), (0, 3), (2, 5), (0, 4), (0, 5), (5, 0), (5, 1), (3, 0), (5, 2), (3, 1), (5, 3), (1, 0), (3, 2), (5, 4), (1, 1), (3, 3), (5, 5), (1, 2), (3, 4), (1, 3), (3, 5), (1, 4), (1, 5), (4, 0), (4, 1), (2, 0), (4, 2)]
 
 ### C1-X3 (value + other.value)
-C1 merge(1,1) | result=2 A1=true R1=true
 C1 merge(2,2) | result=4 A1=true R1=true
 C1 merge(4,4) | result=8 A1=true R1=true
 C1 merge(8,8) | result=16 A1=false R1=true
@@ -498,13 +449,13 @@ C1 merge(32,32) | result=64 A1=false R1=true
 C2 moveUp sobre 2/2 en columna | getScore=4 A2=true R2=true
 C2 moveLeft sobre 1024,1024 | getScore=2048 A2=false R2=true
 C2 new Board() | getScore=0 A2=true R2=true
-C3 Board(1,"5") | EXCEPCION IllegalArgumentException: Cell value cannot be negative or not a power of two: 5
+C3 Board(1,"5") | EXCEPCION IllegalArgumentException: Cell value must be 0 or a power of two greater than 1: 5
 C3 Board(1,"2") | vacias=[] A3=true R3=true
 C3 Board(2,"0,2;0,0") | vacias=[(0,0), (1,0), (1,1)] A3=true R3=true
 C3 Board(2,"0,0;0,0") | vacias=[(0,0), (0,1), (1,0), (1,1)] A3=true R3=true
 C3 Board(4,"2,0,0,0;0,4,0,0;0,0,0,0;0,0,0,8") | vacias=[(0,1), (0,2), (0,3), (1,0), (1,2), (1,3), (2,0), (2,1), (2,2), (2,3), (3,0), (3,1), (3,2)] A3=true R3=true
 C1b merge(2,4) [valores distintos] | EXCEPCION IllegalArgumentException
-C1b merge(2^30,2^30) | EXCEPCION IllegalArgumentException: Cell value cannot be negative or not a power of two: -2147483648
+C1b merge(2^30,2^30) | EXCEPCION IllegalArgumentException: Cell value must be 0 or a power of two greater than 1: -2147483648
 C2b moveLeft sobre 2,2 | getScore=4
 C3b Board(1,"0") | vacias=[(0,0)]
 C3b Board(2,"2,0;0,0") | vacias=[(0,1), (1,0), (1,1)]
@@ -524,7 +475,6 @@ C3c orden de iteracion, tablero vacio 5x5 | [(2, 1), (4, 3), (0, 0), (2, 2), (4,
 C3c orden de iteracion, tablero vacio 6x6 | [(2, 1), (4, 3), (0, 0), (2, 2), (4, 4), (0, 1), (2, 3), (4, 5), (0, 2), (2, 4), (0, 3), (2, 5), (0, 4), (0, 5), (5, 0), (5, 1), (3, 0), (5, 2), (3, 1), (5, 3), (1, 0), (3, 2), (5, 4), (1, 1), (3, 3), (5, 5), (1, 2), (3, 4), (1, 3), (3, 5), (1, 4), (1, 5), (4, 0), (4, 1), (2, 0), (4, 2)]
 
 ### C2R-M1 (score = 10 inicial)
-C1 merge(1,1) | result=2 A1=true R1=true
 C1 merge(2,2) | result=4 A1=true R1=true
 C1 merge(4,4) | result=8 A1=true R1=true
 C1 merge(8,8) | result=16 A1=false R1=true
@@ -533,13 +483,13 @@ C1 merge(32,32) | result=64 A1=false R1=true
 C2 moveUp sobre 2/2 en columna | getScore=4 A2=true R2=true
 C2 moveLeft sobre 1024,1024 | getScore=2048 A2=false R2=true
 C2 new Board() | getScore=0 A2=true R2=true
-C3 Board(1,"5") | EXCEPCION IllegalArgumentException: Cell value cannot be negative or not a power of two: 5
+C3 Board(1,"5") | EXCEPCION IllegalArgumentException: Cell value must be 0 or a power of two greater than 1: 5
 C3 Board(1,"2") | vacias=[] A3=true R3=true
 C3 Board(2,"0,2;0,0") | vacias=[(0,0), (1,0), (1,1)] A3=true R3=true
 C3 Board(2,"0,0;0,0") | vacias=[(0,0), (0,1), (1,0), (1,1)] A3=true R3=true
 C3 Board(4,"2,0,0,0;0,4,0,0;0,0,0,0;0,0,0,8") | vacias=[(0,1), (0,2), (0,3), (1,0), (1,2), (1,3), (2,0), (2,1), (2,2), (2,3), (3,0), (3,1), (3,2)] A3=true R3=true
 C1b merge(2,4) [valores distintos] | EXCEPCION IllegalArgumentException
-C1b merge(2^30,2^30) | EXCEPCION IllegalArgumentException: Cell value cannot be negative or not a power of two: -2147483648
+C1b merge(2^30,2^30) | EXCEPCION IllegalArgumentException: Cell value must be 0 or a power of two greater than 1: -2147483648
 C2b moveLeft sobre 2,2 | getScore=4
 C3b Board(1,"0") | vacias=[(0,0)]
 C3b Board(2,"2,0;0,0") | vacias=[(0,1), (1,0), (1,1)]
@@ -559,7 +509,6 @@ C3c orden de iteracion, tablero vacio 5x5 | [(2, 1), (4, 3), (0, 0), (2, 2), (4,
 C3c orden de iteracion, tablero vacio 6x6 | [(2, 1), (4, 3), (0, 0), (2, 2), (4, 4), (0, 1), (2, 3), (4, 5), (0, 2), (2, 4), (0, 3), (2, 5), (0, 4), (0, 5), (5, 0), (5, 1), (3, 0), (5, 2), (3, 1), (5, 3), (1, 0), (3, 2), (5, 4), (1, 1), (3, 3), (5, 5), (1, 2), (3, 4), (1, 3), (3, 5), (1, 4), (1, 5), (4, 0), (4, 1), (2, 0), (4, 2)]
 
 ### C2R-M2 (move sin sumar)
-C1 merge(1,1) | result=2 A1=true R1=true
 C1 merge(2,2) | result=4 A1=true R1=true
 C1 merge(4,4) | result=8 A1=true R1=true
 C1 merge(8,8) | result=16 A1=false R1=true
@@ -568,13 +517,13 @@ C1 merge(32,32) | result=64 A1=false R1=true
 C2 moveUp sobre 2/2 en columna | getScore=0 A2=true R2=true
 C2 moveLeft sobre 1024,1024 | getScore=0 A2=true R2=true
 C2 new Board() | getScore=0 A2=true R2=true
-C3 Board(1,"5") | EXCEPCION IllegalArgumentException: Cell value cannot be negative or not a power of two: 5
+C3 Board(1,"5") | EXCEPCION IllegalArgumentException: Cell value must be 0 or a power of two greater than 1: 5
 C3 Board(1,"2") | vacias=[] A3=true R3=true
 C3 Board(2,"0,2;0,0") | vacias=[(0,0), (1,0), (1,1)] A3=true R3=true
 C3 Board(2,"0,0;0,0") | vacias=[(0,0), (0,1), (1,0), (1,1)] A3=true R3=true
 C3 Board(4,"2,0,0,0;0,4,0,0;0,0,0,0;0,0,0,8") | vacias=[(0,1), (0,2), (0,3), (1,0), (1,2), (1,3), (2,0), (2,1), (2,2), (2,3), (3,0), (3,1), (3,2)] A3=true R3=true
 C1b merge(2,4) [valores distintos] | EXCEPCION IllegalArgumentException
-C1b merge(2^30,2^30) | EXCEPCION IllegalArgumentException: Cell value cannot be negative or not a power of two: -2147483648
+C1b merge(2^30,2^30) | EXCEPCION IllegalArgumentException: Cell value must be 0 or a power of two greater than 1: -2147483648
 C2b moveLeft sobre 2,2 | getScore=0
 C3b Board(1,"0") | vacias=[(0,0)]
 C3b Board(2,"2,0;0,0") | vacias=[(0,1), (1,0), (1,1)]
@@ -594,7 +543,6 @@ C3c orden de iteracion, tablero vacio 5x5 | [(2, 1), (4, 3), (0, 0), (2, 2), (4,
 C3c orden de iteracion, tablero vacio 6x6 | [(2, 1), (4, 3), (0, 0), (2, 2), (4, 4), (0, 1), (2, 3), (4, 5), (0, 2), (2, 4), (0, 3), (2, 5), (0, 4), (0, 5), (5, 0), (5, 1), (3, 0), (5, 2), (3, 1), (5, 3), (1, 0), (3, 2), (5, 4), (1, 1), (3, 3), (5, 5), (1, 2), (3, 4), (1, 3), (3, 5), (1, 4), (1, 5), (4, 0), (4, 1), (2, 0), (4, 2)]
 
 ### C3R-M1 (2/4 invertido)
-C1 merge(1,1) | result=2 A1=true R1=true
 C1 merge(2,2) | result=4 A1=true R1=true
 C1 merge(4,4) | result=8 A1=true R1=true
 C1 merge(8,8) | result=16 A1=false R1=true
@@ -603,13 +551,13 @@ C1 merge(32,32) | result=64 A1=false R1=true
 C2 moveUp sobre 2/2 en columna | getScore=4 A2=true R2=true
 C2 moveLeft sobre 1024,1024 | getScore=2048 A2=false R2=true
 C2 new Board() | getScore=0 A2=true R2=true
-C3 Board(1,"5") | EXCEPCION IllegalArgumentException: Cell value cannot be negative or not a power of two: 5
+C3 Board(1,"5") | EXCEPCION IllegalArgumentException: Cell value must be 0 or a power of two greater than 1: 5
 C3 Board(1,"2") | vacias=[] A3=true R3=true
 C3 Board(2,"0,2;0,0") | vacias=[(0,0), (1,0), (1,1)] A3=true R3=true
 C3 Board(2,"0,0;0,0") | vacias=[(0,0), (0,1), (1,0), (1,1)] A3=true R3=true
 C3 Board(4,"2,0,0,0;0,4,0,0;0,0,0,0;0,0,0,8") | vacias=[(0,1), (0,2), (0,3), (1,0), (1,2), (1,3), (2,0), (2,1), (2,2), (2,3), (3,0), (3,1), (3,2)] A3=true R3=true
 C1b merge(2,4) [valores distintos] | EXCEPCION IllegalArgumentException
-C1b merge(2^30,2^30) | EXCEPCION IllegalArgumentException: Cell value cannot be negative or not a power of two: -2147483648
+C1b merge(2^30,2^30) | EXCEPCION IllegalArgumentException: Cell value must be 0 or a power of two greater than 1: -2147483648
 C2b moveLeft sobre 2,2 | getScore=4
 C3b Board(1,"0") | vacias=[(0,0)]
 C3b Board(2,"2,0;0,0") | vacias=[(0,1), (1,0), (1,1)]
@@ -629,7 +577,6 @@ C3c orden de iteracion, tablero vacio 5x5 | [(2, 1), (4, 3), (0, 0), (2, 2), (4,
 C3c orden de iteracion, tablero vacio 6x6 | [(2, 1), (4, 3), (0, 0), (2, 2), (4, 4), (0, 1), (2, 3), (4, 5), (0, 2), (2, 4), (0, 3), (2, 5), (0, 4), (0, 5), (5, 0), (5, 1), (3, 0), (5, 2), (3, 1), (5, 3), (1, 0), (3, 2), (5, 4), (1, 1), (3, 3), (5, 5), (1, 2), (3, 4), (1, 3), (3, 5), (1, 4), (1, 5), (4, 0), (4, 1), (2, 0), (4, 2)]
 
 ### C3R-M2 (moved invertido)
-C1 merge(1,1) | result=2 A1=true R1=true
 C1 merge(2,2) | result=4 A1=true R1=true
 C1 merge(4,4) | result=8 A1=true R1=true
 C1 merge(8,8) | result=16 A1=false R1=true
@@ -638,13 +585,13 @@ C1 merge(32,32) | result=64 A1=false R1=true
 C2 moveUp sobre 2/2 en columna | getScore=4 A2=true R2=true
 C2 moveLeft sobre 1024,1024 | getScore=2048 A2=false R2=true
 C2 new Board() | getScore=0 A2=true R2=true
-C3 Board(1,"5") | EXCEPCION IllegalArgumentException: Cell value cannot be negative or not a power of two: 5
+C3 Board(1,"5") | EXCEPCION IllegalArgumentException: Cell value must be 0 or a power of two greater than 1: 5
 C3 Board(1,"2") | vacias=[] A3=true R3=true
 C3 Board(2,"0,2;0,0") | vacias=[(0,0), (1,0), (1,1)] A3=true R3=true
 C3 Board(2,"0,0;0,0") | vacias=[(0,0), (0,1), (1,0), (1,1)] A3=true R3=true
 C3 Board(4,"2,0,0,0;0,4,0,0;0,0,0,0;0,0,0,8") | vacias=[(0,1), (0,2), (0,3), (1,0), (1,2), (1,3), (2,0), (2,1), (2,2), (2,3), (3,0), (3,1), (3,2)] A3=true R3=true
 C1b merge(2,4) [valores distintos] | EXCEPCION IllegalArgumentException
-C1b merge(2^30,2^30) | EXCEPCION IllegalArgumentException: Cell value cannot be negative or not a power of two: -2147483648
+C1b merge(2^30,2^30) | EXCEPCION IllegalArgumentException: Cell value must be 0 or a power of two greater than 1: -2147483648
 C2b moveLeft sobre 2,2 | getScore=4
 C3b Board(1,"0") | vacias=[(0,0)]
 C3b Board(2,"2,0;0,0") | vacias=[(0,1), (1,0), (1,1)]
@@ -664,7 +611,6 @@ C3c orden de iteracion, tablero vacio 5x5 | [(2, 1), (4, 3), (0, 0), (2, 2), (4,
 C3c orden de iteracion, tablero vacio 6x6 | [(2, 1), (4, 3), (0, 0), (2, 2), (4, 4), (0, 1), (2, 3), (4, 5), (0, 2), (2, 4), (0, 3), (2, 5), (0, 4), (0, 5), (5, 0), (5, 1), (3, 0), (5, 2), (3, 1), (5, 3), (1, 0), (3, 2), (5, 4), (1, 1), (3, 3), (5, 5), (1, 2), (3, 4), (1, 3), (3, 5), (1, 4), (1, 5), (4, 0), (4, 1), (2, 0), (4, 2)]
 
 ### C3R-M3 (primer elemento del iterador)
-C1 merge(1,1) | result=2 A1=true R1=true
 C1 merge(2,2) | result=4 A1=true R1=true
 C1 merge(4,4) | result=8 A1=true R1=true
 C1 merge(8,8) | result=16 A1=false R1=true
@@ -673,13 +619,13 @@ C1 merge(32,32) | result=64 A1=false R1=true
 C2 moveUp sobre 2/2 en columna | getScore=4 A2=true R2=true
 C2 moveLeft sobre 1024,1024 | getScore=2048 A2=false R2=true
 C2 new Board() | getScore=0 A2=true R2=true
-C3 Board(1,"5") | EXCEPCION IllegalArgumentException: Cell value cannot be negative or not a power of two: 5
+C3 Board(1,"5") | EXCEPCION IllegalArgumentException: Cell value must be 0 or a power of two greater than 1: 5
 C3 Board(1,"2") | vacias=[] A3=true R3=true
 C3 Board(2,"0,2;0,0") | vacias=[(0,0), (1,0), (1,1)] A3=true R3=true
 C3 Board(2,"0,0;0,0") | vacias=[(0,0), (0,1), (1,0), (1,1)] A3=true R3=true
 C3 Board(4,"2,0,0,0;0,4,0,0;0,0,0,0;0,0,0,8") | vacias=[(0,1), (0,2), (0,3), (1,0), (1,2), (1,3), (2,0), (2,1), (2,2), (2,3), (3,0), (3,1), (3,2)] A3=true R3=true
 C1b merge(2,4) [valores distintos] | EXCEPCION IllegalArgumentException
-C1b merge(2^30,2^30) | EXCEPCION IllegalArgumentException: Cell value cannot be negative or not a power of two: -2147483648
+C1b merge(2^30,2^30) | EXCEPCION IllegalArgumentException: Cell value must be 0 or a power of two greater than 1: -2147483648
 C2b moveLeft sobre 2,2 | getScore=4
 C3b Board(1,"0") | vacias=[(0,0)]
 C3b Board(2,"2,0;0,0") | vacias=[(0,1), (1,0), (1,1)]
@@ -699,7 +645,6 @@ C3c orden de iteracion, tablero vacio 5x5 | [(2, 1), (4, 3), (0, 0), (2, 2), (4,
 C3c orden de iteracion, tablero vacio 6x6 | [(2, 1), (4, 3), (0, 0), (2, 2), (4, 4), (0, 1), (2, 3), (4, 5), (0, 2), (2, 4), (0, 3), (2, 5), (0, 4), (0, 5), (5, 0), (5, 1), (3, 0), (5, 2), (3, 1), (5, 3), (1, 0), (3, 2), (5, 4), (1, 1), (3, 3), (5, 5), (1, 2), (3, 4), (1, 3), (3, 5), (1, 4), (1, 5), (4, 0), (4, 1), (2, 0), (4, 2)]
 
 ### C2V2-G3 (return this.score = 0)
-C1 merge(1,1) | result=2 A1=true R1=true
 C1 merge(2,2) | result=4 A1=true R1=true
 C1 merge(4,4) | result=8 A1=true R1=true
 C1 merge(8,8) | result=16 A1=false R1=true
@@ -708,13 +653,13 @@ C1 merge(32,32) | result=64 A1=false R1=true
 C2 moveUp sobre 2/2 en columna | getScore=0 A2=true R2=true
 C2 moveLeft sobre 1024,1024 | getScore=0 A2=true R2=true
 C2 new Board() | getScore=0 A2=true R2=true
-C3 Board(1,"5") | EXCEPCION IllegalArgumentException: Cell value cannot be negative or not a power of two: 5
+C3 Board(1,"5") | EXCEPCION IllegalArgumentException: Cell value must be 0 or a power of two greater than 1: 5
 C3 Board(1,"2") | vacias=[] A3=true R3=true
 C3 Board(2,"0,2;0,0") | vacias=[(0,0), (1,0), (1,1)] A3=true R3=true
 C3 Board(2,"0,0;0,0") | vacias=[(0,0), (0,1), (1,0), (1,1)] A3=true R3=true
 C3 Board(4,"2,0,0,0;0,4,0,0;0,0,0,0;0,0,0,8") | vacias=[(0,1), (0,2), (0,3), (1,0), (1,2), (1,3), (2,0), (2,1), (2,2), (2,3), (3,0), (3,1), (3,2)] A3=true R3=true
 C1b merge(2,4) [valores distintos] | EXCEPCION IllegalArgumentException
-C1b merge(2^30,2^30) | EXCEPCION IllegalArgumentException: Cell value cannot be negative or not a power of two: -2147483648
+C1b merge(2^30,2^30) | EXCEPCION IllegalArgumentException: Cell value must be 0 or a power of two greater than 1: -2147483648
 C2b moveLeft sobre 2,2 | getScore=0
 C3b Board(1,"0") | vacias=[(0,0)]
 C3b Board(2,"2,0;0,0") | vacias=[(0,1), (1,0), (1,1)]
@@ -734,7 +679,6 @@ C3c orden de iteracion, tablero vacio 5x5 | [(2, 1), (4, 3), (0, 0), (2, 2), (4,
 C3c orden de iteracion, tablero vacio 6x6 | [(2, 1), (4, 3), (0, 0), (2, 2), (4, 4), (0, 1), (2, 3), (4, 5), (0, 2), (2, 4), (0, 3), (2, 5), (0, 4), (0, 5), (5, 0), (5, 1), (3, 0), (5, 2), (3, 1), (5, 3), (1, 0), (3, 2), (5, 4), (1, 1), (3, 3), (5, 5), (1, 2), (3, 4), (1, 3), (3, 5), (1, 4), (1, 5), (4, 0), (4, 1), (2, 0), (4, 2)]
 
 ### C2V2-G4 (this.score = 0; return this.score)
-C1 merge(1,1) | result=2 A1=true R1=true
 C1 merge(2,2) | result=4 A1=true R1=true
 C1 merge(4,4) | result=8 A1=true R1=true
 C1 merge(8,8) | result=16 A1=false R1=true
@@ -743,13 +687,13 @@ C1 merge(32,32) | result=64 A1=false R1=true
 C2 moveUp sobre 2/2 en columna | getScore=0 A2=true R2=true
 C2 moveLeft sobre 1024,1024 | getScore=0 A2=true R2=true
 C2 new Board() | getScore=0 A2=true R2=true
-C3 Board(1,"5") | EXCEPCION IllegalArgumentException: Cell value cannot be negative or not a power of two: 5
+C3 Board(1,"5") | EXCEPCION IllegalArgumentException: Cell value must be 0 or a power of two greater than 1: 5
 C3 Board(1,"2") | vacias=[] A3=true R3=true
 C3 Board(2,"0,2;0,0") | vacias=[(0,0), (1,0), (1,1)] A3=true R3=true
 C3 Board(2,"0,0;0,0") | vacias=[(0,0), (0,1), (1,0), (1,1)] A3=true R3=true
 C3 Board(4,"2,0,0,0;0,4,0,0;0,0,0,0;0,0,0,8") | vacias=[(0,1), (0,2), (0,3), (1,0), (1,2), (1,3), (2,0), (2,1), (2,2), (2,3), (3,0), (3,1), (3,2)] A3=true R3=true
 C1b merge(2,4) [valores distintos] | EXCEPCION IllegalArgumentException
-C1b merge(2^30,2^30) | EXCEPCION IllegalArgumentException: Cell value cannot be negative or not a power of two: -2147483648
+C1b merge(2^30,2^30) | EXCEPCION IllegalArgumentException: Cell value must be 0 or a power of two greater than 1: -2147483648
 C2b moveLeft sobre 2,2 | getScore=0
 C3b Board(1,"0") | vacias=[(0,0)]
 C3b Board(2,"2,0;0,0") | vacias=[(0,1), (1,0), (1,1)]
@@ -769,7 +713,6 @@ C3c orden de iteracion, tablero vacio 5x5 | [(2, 1), (4, 3), (0, 0), (2, 2), (4,
 C3c orden de iteracion, tablero vacio 6x6 | [(2, 1), (4, 3), (0, 0), (2, 2), (4, 4), (0, 1), (2, 3), (4, 5), (0, 2), (2, 4), (0, 3), (2, 5), (0, 4), (0, 5), (5, 0), (5, 1), (3, 0), (5, 2), (3, 1), (5, 3), (1, 0), (3, 2), (5, 4), (1, 1), (3, 3), (5, 5), (1, 2), (3, 4), (1, 3), (3, 5), (1, 4), (1, 5), (4, 0), (4, 1), (2, 0), (4, 2)]
 
 ### C2V2-G5 (return ++this.score)
-C1 merge(1,1) | result=2 A1=true R1=true
 C1 merge(2,2) | result=4 A1=true R1=true
 C1 merge(4,4) | result=8 A1=true R1=true
 C1 merge(8,8) | result=16 A1=false R1=true
@@ -778,13 +721,13 @@ C1 merge(32,32) | result=64 A1=false R1=true
 C2 moveUp sobre 2/2 en columna | getScore=5 A2=true R2=true
 C2 moveLeft sobre 1024,1024 | getScore=2049 A2=false R2=true
 C2 new Board() | getScore=1 A2=true R2=true
-C3 Board(1,"5") | EXCEPCION IllegalArgumentException: Cell value cannot be negative or not a power of two: 5
+C3 Board(1,"5") | EXCEPCION IllegalArgumentException: Cell value must be 0 or a power of two greater than 1: 5
 C3 Board(1,"2") | vacias=[] A3=true R3=true
 C3 Board(2,"0,2;0,0") | vacias=[(0,0), (1,0), (1,1)] A3=true R3=true
 C3 Board(2,"0,0;0,0") | vacias=[(0,0), (0,1), (1,0), (1,1)] A3=true R3=true
 C3 Board(4,"2,0,0,0;0,4,0,0;0,0,0,0;0,0,0,8") | vacias=[(0,1), (0,2), (0,3), (1,0), (1,2), (1,3), (2,0), (2,1), (2,2), (2,3), (3,0), (3,1), (3,2)] A3=true R3=true
 C1b merge(2,4) [valores distintos] | EXCEPCION IllegalArgumentException
-C1b merge(2^30,2^30) | EXCEPCION IllegalArgumentException: Cell value cannot be negative or not a power of two: -2147483648
+C1b merge(2^30,2^30) | EXCEPCION IllegalArgumentException: Cell value must be 0 or a power of two greater than 1: -2147483648
 C2b moveLeft sobre 2,2 | getScore=5
 C3b Board(1,"0") | vacias=[(0,0)]
 C3b Board(2,"2,0;0,0") | vacias=[(0,1), (1,0), (1,1)]
@@ -804,7 +747,6 @@ C3c orden de iteracion, tablero vacio 5x5 | [(2, 1), (4, 3), (0, 0), (2, 2), (4,
 C3c orden de iteracion, tablero vacio 6x6 | [(2, 1), (4, 3), (0, 0), (2, 2), (4, 4), (0, 1), (2, 3), (4, 5), (0, 2), (2, 4), (0, 3), (2, 5), (0, 4), (0, 5), (5, 0), (5, 1), (3, 0), (5, 2), (3, 1), (5, 3), (1, 0), (3, 2), (5, 4), (1, 1), (3, 3), (5, 5), (1, 2), (3, 4), (1, 3), (3, 5), (1, 4), (1, 5), (4, 0), (4, 1), (2, 0), (4, 2)]
 
 ### C2V2-G6 (return this.score += 1)
-C1 merge(1,1) | result=2 A1=true R1=true
 C1 merge(2,2) | result=4 A1=true R1=true
 C1 merge(4,4) | result=8 A1=true R1=true
 C1 merge(8,8) | result=16 A1=false R1=true
@@ -813,13 +755,13 @@ C1 merge(32,32) | result=64 A1=false R1=true
 C2 moveUp sobre 2/2 en columna | getScore=5 A2=true R2=true
 C2 moveLeft sobre 1024,1024 | getScore=2049 A2=false R2=true
 C2 new Board() | getScore=1 A2=true R2=true
-C3 Board(1,"5") | EXCEPCION IllegalArgumentException: Cell value cannot be negative or not a power of two: 5
+C3 Board(1,"5") | EXCEPCION IllegalArgumentException: Cell value must be 0 or a power of two greater than 1: 5
 C3 Board(1,"2") | vacias=[] A3=true R3=true
 C3 Board(2,"0,2;0,0") | vacias=[(0,0), (1,0), (1,1)] A3=true R3=true
 C3 Board(2,"0,0;0,0") | vacias=[(0,0), (0,1), (1,0), (1,1)] A3=true R3=true
 C3 Board(4,"2,0,0,0;0,4,0,0;0,0,0,0;0,0,0,8") | vacias=[(0,1), (0,2), (0,3), (1,0), (1,2), (1,3), (2,0), (2,1), (2,2), (2,3), (3,0), (3,1), (3,2)] A3=true R3=true
 C1b merge(2,4) [valores distintos] | EXCEPCION IllegalArgumentException
-C1b merge(2^30,2^30) | EXCEPCION IllegalArgumentException: Cell value cannot be negative or not a power of two: -2147483648
+C1b merge(2^30,2^30) | EXCEPCION IllegalArgumentException: Cell value must be 0 or a power of two greater than 1: -2147483648
 C2b moveLeft sobre 2,2 | getScore=5
 C3b Board(1,"0") | vacias=[(0,0)]
 C3b Board(2,"2,0;0,0") | vacias=[(0,1), (1,0), (1,1)]
@@ -839,7 +781,6 @@ C3c orden de iteracion, tablero vacio 5x5 | [(2, 1), (4, 3), (0, 0), (2, 2), (4,
 C3c orden de iteracion, tablero vacio 6x6 | [(2, 1), (4, 3), (0, 0), (2, 2), (4, 4), (0, 1), (2, 3), (4, 5), (0, 2), (2, 4), (0, 3), (2, 5), (0, 4), (0, 5), (5, 0), (5, 1), (3, 0), (5, 2), (3, 1), (5, 3), (1, 0), (3, 2), (5, 4), (1, 1), (3, 3), (5, 5), (1, 2), (3, 4), (1, 3), (3, 5), (1, 4), (1, 5), (4, 0), (4, 1), (2, 0), (4, 2)]
 
 ### C3V2-M1 (LinkedHashSet)
-C1 merge(1,1) | result=2 A1=true R1=true
 C1 merge(2,2) | result=4 A1=true R1=true
 C1 merge(4,4) | result=8 A1=true R1=true
 C1 merge(8,8) | result=16 A1=false R1=true
@@ -848,13 +789,13 @@ C1 merge(32,32) | result=64 A1=false R1=true
 C2 moveUp sobre 2/2 en columna | getScore=4 A2=true R2=true
 C2 moveLeft sobre 1024,1024 | getScore=2048 A2=false R2=true
 C2 new Board() | getScore=0 A2=true R2=true
-C3 Board(1,"5") | EXCEPCION IllegalArgumentException: Cell value cannot be negative or not a power of two: 5
+C3 Board(1,"5") | EXCEPCION IllegalArgumentException: Cell value must be 0 or a power of two greater than 1: 5
 C3 Board(1,"2") | vacias=[] A3=false R3=true
 C3 Board(2,"0,2;0,0") | vacias=[(0,0), (1,0), (1,1)] A3=false R3=true
 C3 Board(2,"0,0;0,0") | vacias=[(0,0), (0,1), (1,0), (1,1)] A3=false R3=true
 C3 Board(4,"2,0,0,0;0,4,0,0;0,0,0,0;0,0,0,8") | vacias=[(0,1), (0,2), (0,3), (1,0), (1,2), (1,3), (2,0), (2,1), (2,2), (2,3), (3,0), (3,1), (3,2)] A3=false R3=true
 C1b merge(2,4) [valores distintos] | EXCEPCION IllegalArgumentException
-C1b merge(2^30,2^30) | EXCEPCION IllegalArgumentException: Cell value cannot be negative or not a power of two: -2147483648
+C1b merge(2^30,2^30) | EXCEPCION IllegalArgumentException: Cell value must be 0 or a power of two greater than 1: -2147483648
 C2b moveLeft sobre 2,2 | getScore=4
 C3b Board(1,"0") | vacias=[(0,0)]
 C3b Board(2,"2,0;0,0") | vacias=[(0,1), (1,0), (1,1)]
@@ -874,7 +815,6 @@ C3c orden de iteracion, tablero vacio 5x5 | [(0, 0), (0, 1), (0, 2), (0, 3), (0,
 C3c orden de iteracion, tablero vacio 6x6 | [(0, 0), (0, 1), (0, 2), (0, 3), (0, 4), (0, 5), (1, 0), (1, 1), (1, 2), (1, 3), (1, 4), (1, 5), (2, 0), (2, 1), (2, 2), (2, 3), (2, 4), (2, 5), (3, 0), (3, 1), (3, 2), (3, 3), (3, 4), (3, 5), (4, 0), (4, 1), (4, 2), (4, 3), (4, 4), (4, 5), (5, 0), (5, 1), (5, 2), (5, 3), (5, 4), (5, 5)]
 
 ### C3V2-M2 (unmodifiableSet)
-C1 merge(1,1) | result=2 A1=true R1=true
 C1 merge(2,2) | result=4 A1=true R1=true
 C1 merge(4,4) | result=8 A1=true R1=true
 C1 merge(8,8) | result=16 A1=false R1=true
@@ -883,13 +823,13 @@ C1 merge(32,32) | result=64 A1=false R1=true
 C2 moveUp sobre 2/2 en columna | getScore=4 A2=true R2=true
 C2 moveLeft sobre 1024,1024 | getScore=2048 A2=false R2=true
 C2 new Board() | getScore=0 A2=true R2=true
-C3 Board(1,"5") | EXCEPCION IllegalArgumentException: Cell value cannot be negative or not a power of two: 5
+C3 Board(1,"5") | EXCEPCION IllegalArgumentException: Cell value must be 0 or a power of two greater than 1: 5
 C3 Board(1,"2") | vacias=[] A3=false R3=true
 C3 Board(2,"0,2;0,0") | vacias=[(0,0), (1,0), (1,1)] A3=false R3=true
 C3 Board(2,"0,0;0,0") | vacias=[(0,0), (0,1), (1,0), (1,1)] A3=false R3=true
 C3 Board(4,"2,0,0,0;0,4,0,0;0,0,0,0;0,0,0,8") | vacias=[(0,1), (0,2), (0,3), (1,0), (1,2), (1,3), (2,0), (2,1), (2,2), (2,3), (3,0), (3,1), (3,2)] A3=false R3=true
 C1b merge(2,4) [valores distintos] | EXCEPCION IllegalArgumentException
-C1b merge(2^30,2^30) | EXCEPCION IllegalArgumentException: Cell value cannot be negative or not a power of two: -2147483648
+C1b merge(2^30,2^30) | EXCEPCION IllegalArgumentException: Cell value must be 0 or a power of two greater than 1: -2147483648
 C2b moveLeft sobre 2,2 | getScore=4
 C3b Board(1,"0") | vacias=[(0,0)]
 C3b Board(2,"2,0;0,0") | vacias=[(0,1), (1,0), (1,1)]
@@ -909,7 +849,6 @@ C3c orden de iteracion, tablero vacio 5x5 | [(2, 1), (4, 3), (0, 0), (2, 2), (4,
 C3c orden de iteracion, tablero vacio 6x6 | [(2, 1), (4, 3), (0, 0), (2, 2), (4, 4), (0, 1), (2, 3), (4, 5), (0, 2), (2, 4), (0, 3), (2, 5), (0, 4), (0, 5), (5, 0), (5, 1), (3, 0), (5, 2), (3, 1), (5, 3), (1, 0), (3, 2), (5, 4), (1, 1), (3, 3), (5, 5), (1, 2), (3, 4), (1, 3), (3, 5), (1, 4), (1, 5), (4, 0), (4, 1), (2, 0), (4, 2)]
 
 ### C3V2-M3 (bucles inversos)
-C1 merge(1,1) | result=2 A1=true R1=true
 C1 merge(2,2) | result=4 A1=true R1=true
 C1 merge(4,4) | result=8 A1=true R1=true
 C1 merge(8,8) | result=16 A1=false R1=true
@@ -918,13 +857,13 @@ C1 merge(32,32) | result=64 A1=false R1=true
 C2 moveUp sobre 2/2 en columna | getScore=4 A2=true R2=true
 C2 moveLeft sobre 1024,1024 | getScore=2048 A2=false R2=true
 C2 new Board() | getScore=0 A2=true R2=true
-C3 Board(1,"5") | EXCEPCION IllegalArgumentException: Cell value cannot be negative or not a power of two: 5
+C3 Board(1,"5") | EXCEPCION IllegalArgumentException: Cell value must be 0 or a power of two greater than 1: 5
 C3 Board(1,"2") | vacias=[] A3=true R3=true
 C3 Board(2,"0,2;0,0") | vacias=[(0,0), (1,0), (1,1)] A3=true R3=true
 C3 Board(2,"0,0;0,0") | vacias=[(0,0), (0,1), (1,0), (1,1)] A3=true R3=true
 C3 Board(4,"2,0,0,0;0,4,0,0;0,0,0,0;0,0,0,8") | vacias=[(0,1), (0,2), (0,3), (1,0), (1,2), (1,3), (2,0), (2,1), (2,2), (2,3), (3,0), (3,1), (3,2)] A3=true R3=true
 C1b merge(2,4) [valores distintos] | EXCEPCION IllegalArgumentException
-C1b merge(2^30,2^30) | EXCEPCION IllegalArgumentException: Cell value cannot be negative or not a power of two: -2147483648
+C1b merge(2^30,2^30) | EXCEPCION IllegalArgumentException: Cell value must be 0 or a power of two greater than 1: -2147483648
 C2b moveLeft sobre 2,2 | getScore=4
 C3b Board(1,"0") | vacias=[(0,0)]
 C3b Board(2,"2,0;0,0") | vacias=[(0,1), (1,0), (1,1)]

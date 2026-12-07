@@ -1,39 +1,37 @@
 package ar.edu.unrc.game2048;
 
-import org.junit.Test;
-import static org.junit.Assert.assertTrue;
+import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
-public class CellMergeWithPostconditionTest {
+class CellMergeWithPostconditionTest {
 
     @Test
-    public void mergeWith_8_y_8_devuelve_16_y_viola_postcondicion() {
-        Cell origen = new Cell(8);
-        Cell otro = new Cell(8);
-        Cell resultado = origen.mergeWith(otro);
+    void mergeOchoConOchoViolaPostcondicion() {
+        Cell cell = new Cell(8);      // constructor Cell(int)
+        Cell other = new Cell(8);     // constructor Cell(int)
+        Cell result = cell.mergeWith(other); // método mergeWith(Cell)
 
-        boolean post = resultado != null
-            && origen.getValue() == otro.getValue()
-            && (origen.getValue() == 1 || origen.getValue() == 2 || origen.getValue() == 4)
-            && (resultado.getValue() == 2 || resultado.getValue() == 4 || resultado.getValue() == 8)
-            && origen.getValue() < resultado.getValue()
-            && resultado.getValue() % origen.getValue() == 0;
+        boolean post = result != null
+                && cell.getValue() == other.getValue()
+                && (cell.getValue() == 2 || cell.getValue() == 4)
+                && (result.getValue() == 4 || result.getValue() == 8)
+                && cell.getValue() < result.getValue();
 
-        assertTrue("La postcondición inferida no debe rechazarse para 8 + 8", post);
+        assertTrue(post, "La postcondición debería cumplirse");
     }
 
     @Test
-    public void mergeWith_16_y_16_devuelve_32_y_viola_postcondicion() {
-        Cell origen = new Cell(16);
-        Cell otro = new Cell(16);
-        Cell resultado = origen.mergeWith(otro);
+    void mergeDieciseisConDieciseisViolaPostcondicion() {
+        Cell cell = new Cell(16);     // constructor Cell(int)
+        Cell other = new Cell(16);    // constructor Cell(int)
+        Cell result = cell.mergeWith(other); // método mergeWith(Cell)
 
-        boolean post = resultado != null
-            && origen.getValue() == otro.getValue()
-            && (origen.getValue() == 1 || origen.getValue() == 2 || origen.getValue() == 4)
-            && (resultado.getValue() == 2 || resultado.getValue() == 4 || resultado.getValue() == 8)
-            && origen.getValue() < resultado.getValue()
-            && resultado.getValue() % origen.getValue() == 0;
+        boolean post = result != null
+                && cell.getValue() == other.getValue()
+                && (cell.getValue() == 2 || cell.getValue() == 4)
+                && (result.getValue() == 4 || result.getValue() == 8)
+                && cell.getValue() < result.getValue();
 
-        assertTrue("La postcondición inferida no debe rechazarse para 16 + 16", post);
+        assertTrue(post, "La postcondición debería cumplirse");
     }
 }

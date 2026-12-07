@@ -2,17 +2,17 @@
 Aserción: Postcondicion de Cell.mergeWith(Cell other): result != null && this.value == other.value && this.value > 0 && result.value == 2 * this.value
 
 == Posible aserción demasiado FUERTE (tests que la violan) ==
-No encontré tests ejecutables con entradas válidas que hagan fallar la aserción en un retorno normal.
+No encontré tests de retorno normal que hagan fallar la postcondición.
 
-Si `mergeWith` retorna, `canMergeWith` garantizó `this.value == other.value` y `this.value > 0`; el constructor garantiza `result != null` y `result.value == this.value * 2`. El único caso crítico es `Cell(1073741824).mergeWith(Cell(1073741824))`, que desborda `int` y lanza `IllegalArgumentException` antes de retornar, por lo que no es una violación de postcondición de retorno normal.
+Análisis: todo retorno normal de `mergeWith` requiere que `canMergeWith(other)` sea cierto, lo que implica `this.value == other.value` y `this.value > 0`; además el constructor asigna `result.value = this.value * 2`, por lo que `result != null` y `result.value == 2 * this.value` se cumplen necesariamente.
+
+El único caso límite es `this.value = 1073741824` (2^30): `this.value * 2` desborda `int` a `-2147483648`, el constructor lanza `IllegalArgumentException` y no hay retorno normal, por tanto no es una violación de postcondición sino una excepción.
 
 No sugiero cambios.
 
 == Posible aserción demasiado DÉBIL (mutantes que no mata) ==
-No encontré mutantes válidos.
+No encontré mutantes que cumplan todas las restricciones.
 
-La postcondición fija exactamente `result.value == 2 * this.value` bajo `this.value == other.value > 0`. Como `mergeWith` no modifica estado (clase inmutable) y solo puede lanzar `IllegalArgumentException` o devolver `new Cell(this.value * 2)`, cualquier cambio en el valor retornado viola la igualdad de `result.value`, y cualquier cambio en el flujo de excepciones se detecta con una entrada válida (o la propia aserción falla al evaluar `this.value == other.value > 0`). Por tanto, no hay un cambio pequeño y plausible que altere el resultado sin ser matado por la aserción.
-
-No sugiero aserción más fuerte.
+Justificación: para cualquier entrada donde la aserción sea evaluable (retorno normal), se cumple `this.value == other.value > 0`, por lo que `canMergeWith` es cierto y el método original siempre retorna `new Cell(2 * this.value)`. La postcondición fija exactamente `result.value == 2 * this.value`. Cualquier cambio en el valor devuelto hace que `result.value != 2 * this.value` y la aserción falle en el mutante; cualquier cambio que impida el retorno normal elimina `result` o hace que la aserción no se aplique. Como `Cell` es inmutable y se identifica únicamente por `value`, no existe un resultado observable distinto que satisfaga la misma igualdad numérica.
 
 Nota: el LLM razona sobre el código sin ejecutarlo; verificá estos resultados antes de decidir. La decisión de refinar la aserción es tuya.

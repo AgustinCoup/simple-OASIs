@@ -11,7 +11,7 @@ $env:PYTHONIOENCODING = "utf-8"
 
 $casos = @(
     @{ id = "caso1_cell_mergeWith_original"; programa = "docs/casos/Cell.java";
-       aserto = "Postcondicion de Cell.mergeWith(Cell other), contrato inferido por Daikon: result != null && this.value == other.value && (this.value == 1 || this.value == 2 || this.value == 4) && (result.value == 2 || result.value == 4 || result.value == 8) && this.value < result.value && result.value % this.value == 0" },
+       aserto = "Postcondicion de Cell.mergeWith(Cell other), contrato inferido por Daikon: result != null && this.value == other.value && (this.value == 2 || this.value == 4) && (result.value == 4 || result.value == 8) && this.value < result.value" },
     @{ id = "caso2_board_getScore_original"; programa = "docs/casos/Board.java";
        aserto = "Postcondicion de Board.getScore(), contrato inferido por Daikon: result == this.score && result >= 0 && result < Board.WINNING_VALUE" },
     @{ id = "caso3_board_getEmptyPositions_original"; programa = "docs/casos/Board.java";

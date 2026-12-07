@@ -18,8 +18,7 @@ M = {
     "ORIGINAL": None,
     # caso 1 (propuestos por el LLM)
     "C1-M1 (*4)": (CELL, "return new Cell(this.value * 2);", "return new Cell(this.value * 4);"),
-    "C1-M2 (v==1?4)": (CELL, "return new Cell(this.value * 2);", "return new Cell(this.value == 1 ? 4 : this.value * 2);"),
-    "C1-M3 (v==1?8)": (CELL, "return new Cell(this.value * 2);", "return new Cell(this.value == 1 ? 8 : this.value * 2);"),
+    "C1-M2 (siempre 8)": (CELL, "return new Cell(this.value * 2);", "return new Cell(8);"),
     # caso 2 (propuestos por el LLM; ninguno toca getScore)
     "C2-M1 (move: suma operando)": (BOARD, "score += mergedCell.getValue();", "score += nonEmpty.get(i).getValue();"),
     "C2-M2 (move: suma 0)": (BOARD, "score += mergedCell.getValue();", "score += 0;"),

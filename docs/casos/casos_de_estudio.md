@@ -3,10 +3,11 @@
 ## Resumen
 
 Se aplicó simple-OASIs a tres postcondiciones que Daikon infirió sobre el proyecto Java
-`reliable-2048-mai-becerra` (clases `Cell` y `Board`), en **tres rondas**: (1) sobre la aserción original de
-Daikon, (2) sobre la aserción refinada con ese feedback y (3) otra vez sobre ambas, con los prompts mejorados a partir
-de las fallas observadas. Cada propuesta del LLM se **verificó ejecutando código real** (JUnit con Maven y mutantes
-compilados), porque la herramienta no ejecuta nada.
+`reliable-2048-mai-becerra` (clases `Cell` y `Board`). Los casos 2 y 3 se trabajaron en **tres rondas**: (1) sobre la
+aserción original de Daikon, (2) sobre la aserción refinada con ese feedback y (3) otra vez sobre ambas, con los prompts
+mejorados a partir de las fallas observadas. El caso 1 se corrió con los prompts mejorados, sobre la aserción original y
+la refinada. Cada propuesta del LLM se **verificó ejecutando código real** (JUnit con Maven y mutantes compilados),
+porque la herramienta no ejecuta nada.
 
 | Caso | Método | Problema confirmado | Aserción final adoptada |
 |---|---|---|---|
@@ -15,35 +16,36 @@ compilados), porque la herramienta no ejecuta nada.
 | 3 | `Board.getEmptyPositions` | **Débil** | `result != null && result instanceof Set` y `result` es exactamente el conjunto de posiciones vacías |
 
 **Resultados principales**
-- **Tests propuestos para aserciones fuertes: 7 de 7 confirmados** al ejecutarlos (3 con los prompts v1 y 4 con los v2).
+- **Tests propuestos para aserciones fuertes: 5 de 5 confirmados** al ejecutarlos (1 con los prompts v1 y 4 con los v2).
   Donde no había violación (caso 3, y los casos refinados), la herramienta no inventó ninguna.
-- **Ronda 1 y 2 (prompts v1): 15 mutantes**, de los cuales **8 eran falsas alarmas por alcance** (mutaban otro método),
-  1 era equivalente y 4 de las 15 entradas testigo estaban mal. Ese ruido tapó una debilidad real del caso 2.
-- **Ronda 3 (prompts v2): 12 mutantes, los 12 dentro del alcance, ninguno equivalente y 12 de 12 testigos correctos.**
+- **Prompts v1 (casos 2 y 3): 12 mutantes**, de los cuales **8 eran falsas alarmas por alcance** (mutaban otro método),
+  1 era equivalente y 4 de las 12 entradas testigo estaban mal. Ese ruido tapó una debilidad real del caso 2.
+- **Prompts v2 (los tres casos): 12 mutantes, los 12 dentro del alcance, ninguno equivalente y 12 de 12 testigos correctos.**
   Con el ruido fuera, la herramienta mostró que `getScore` puede modificar el estado sin que la aserción lo detecte
   (`return ++this.score` sobrevive a la aserción de Daikon y a la que habíamos refinado).
 - **Dos hallazgos que no se habían buscado:** el desbordamiento de `Cell.mergeWith` con `2^30` y la debilidad de
   `getScore` frente a efectos secundarios. Esta última se debía en parte a que **la traducción manual de los contratos
   de Daikon descartó las cláusulas `orig(...)`** que sí lo detectaban.
-- **Salvedad importante:** los prompts v2 se diseñaron mirando los errores de las rondas 1 y 2 sobre estos mismos tres
+- **Salvedad importante:** los prompts v2 se diseñaron mirando errores observados sobre estos mismos tres
   casos. La mejora observada no es una validación independiente.
 
 ## Contexto
 
 - **Proyecto:** `reliable-2048-mai-becerra`, juego 2048 en Java (paquete `ar.edu.unrc.game2048`).
-- **Contratos de partida:** postcondiciones de `daikon-output-completo.txt` (Daikon 5.9.0, sobre trazas de tests
-  manuales, EvoSuite y Randoop), traducidas a mano a expresiones Java (`return` → `result`; se descartaron las
-  cláusulas con `orig(...)` y las que solo describen que el estado no cambia).
+- **Contratos de partida:** postcondiciones inferidas por Daikon 5.9.0 sobre trazas de tests manuales, EvoSuite y
+  Randoop, traducidas a mano a expresiones Java (`return` → `result`; se descartaron las cláusulas con `orig(...)` y las
+  que solo describen que el estado no cambia). Las de los casos 2 y 3 salen de `daikon-output-completo.txt`. La del caso 1
+  sale de una corrida nueva de Daikon sobre la versión actual del proyecto (se excluyeron `Board_ESTest#test14` y
+  `RegressionTest0#test56`, que crean tableros enormes).
 - **Herramienta:** simple-OASIs. Dos consultas por caso al LLM: una busca tests que violen la aserción
   (aserción demasiado fuerte) y otra busca mutantes que no la matan (aserción demasiado débil).
 - **Modelo:** `nvidia/nemotron-3.5-super-vl:free` vía OpenRouter. Se quería usar Nemotron 3 Ultra gratuito,
   pero durante las corridas su proveedor estaba caído (OpenRouter informaba 0 % de disponibilidad en los
   últimos 5 minutos y la API devolvía error 504). Cada archivo de `salidas/` registra el modelo en su primera línea.
-- **Dos corridas por caso** (`salidas/..._original_prompt_v1.txt` y `salidas/..._refinada_prompt_v1.txt`), una por ronda. El LLM no es
-  determinista, así que los resultados son una muestra, no una medición estadística.
+- **Corridas:** las de los prompts v1 (casos 2 y 3) terminan en `_prompt_v1.txt`; las de los prompts actuales no tienen
+  sufijo. El LLM no es determinista, así que los resultados son una muestra, no una medición estadística.
 - **La herramienta cambió entre rondas** (ver Limitaciones): los prompts ganaron la frase "limita la búsqueda" y el
-  cliente ajusta el razonamiento si se agota el presupuesto de tokens. Todas las salidas guardadas corresponden a esa
-  versión de los prompts (`prompt_v1`); después se aplicaron las mejoras descritas en la Evaluación.
+  cliente ajusta el razonamiento si se agota el presupuesto de tokens.
 
 ## Metodología
 
@@ -59,7 +61,7 @@ compilados), porque la herramienta no ejecuta nada.
    (tests con JUnit, mutantes y escenarios nuevos en el arnés). Donde el LLM afirmó "no hay mutantes", se probaron
    mutantes propios para contrastarlo.
 
-7. **Tercera ronda:** tras mejorar los prompts se repitieron las seis corridas y se verificó igual (tests de
+7. **Tercera ronda:** tras mejorar los prompts se corrieron los tres casos y se verificó igual (tests de
    `verificacion/tests_del_llm/prompt_v2/`, mutantes y escenarios nuevos en el arnés).
 
 El proyecto original no se modificó; todo se hizo sobre copias.
@@ -69,40 +71,39 @@ El proyecto original no se modificó; todo se hizo sobre copias.
 ## Caso 1: `Cell.mergeWith` (aserción fuerte y débil a la vez)
 
 **Aserción (Daikon):**
-`result != null && this.value == other.value && (this.value == 1 || this.value == 2 || this.value == 4) && (result.value == 2 || result.value == 4 || result.value == 8) && this.value < result.value && result.value % this.value == 0`
+`result != null && this.value == other.value && (this.value == 2 || this.value == 4) && (result.value == 4 || result.value == 8) && this.value < result.value`
 
 ### Falsos positivos (aserción demasiado fuerte)
 El LLM propuso 2 tests JUnit: fusionar `Cell(8)+Cell(8)` y `Cell(16)+Cell(16)`, y clasificó ambos como
-"aserción demasiado fuerte; el programa es correcto".
+"aserción demasiado fuerte; no es un bug del programa".
 
 | Test | Resultado real | ¿Viola la aserción? |
 |---|---|---|
 | `Cell(8).mergeWith(Cell(8))` | `Cell(16)` | **Sí** (confirmado con Maven/JUnit) |
 | `Cell(16).mergeWith(Cell(16))` | `Cell(32)` | **Sí** (confirmado con Maven/JUnit) |
 
-Diagnóstico confirmado: `this.value ∈ {1,2,4}` y `result.value ∈ {2,4,8}` son sobreajuste de Daikon a los
-tests que solo fusionaron valores chicos. El programa es correcto: `Cell` admite cualquier potencia de 2.
+Diagnóstico confirmado: `this.value ∈ {2,4}` y `result.value ∈ {4,8}` son sobreajuste de Daikon a los
+tests que solo fusionaron valores chicos. El programa es correcto: `Cell` admite potencias de 2 mayores.
 
 ### Falsos negativos (aserción demasiado débil)
-El LLM propuso 3 mutantes; los 3 **sobreviven** a la aserción original y difieren del original:
+El LLM propuso 2 mutantes; ambos **sobreviven** a la aserción original y difieren del original:
 
 | Mutante | Entrada | Original → mutante | Aserción original |
 |---|---|---|---|
 | `this.value * 4` | `Cell(2)+Cell(2)` | 4 → 8 | se cumple (sobrevive) |
-| `this.value == 1 ? 4 : this.value * 2` | `Cell(1)+Cell(1)` | 2 → 4 | se cumple (sobrevive) |
-| `this.value == 1 ? 8 : this.value * 2` | `Cell(1)+Cell(1)` | 2 → 8 | se cumple (sobrevive) |
+| `return new Cell(8)` | `Cell(2)+Cell(2)` | 4 → 8 | se cumple (sobrevive) |
 
 Matiz descubierto al verificar: la supervivencia depende de la entrada. El mutante `*4` con `Cell(4)+Cell(4)`
-produce 16, que cae fuera de `{2,4,8}`, y la parte sobreajustada de la aserción lo "mata" por accidente. La
+produce 16, que cae fuera de `{4,8}`, y la parte sobreajustada de la aserción lo "mata" por accidente. La
 debilidad (falta de `result.value == 2 * this.value`) queda tapada por el sobreajuste solo en ciertas entradas.
 
 ### Refinamiento
-Ambas secciones de la salida **convergen** en la misma aserción, lo que da confianza:
+Ambas secciones de la salida **convergen** en exigir `result.value == 2 * this.value`, lo que da confianza:
 
 `result != null && this.value == other.value && this.value > 0 && result.value == 2 * this.value`
 
-**Validación ejecutando:** se cumple en el original para valores 1, 2, 4, 8, 16 y 32, y **mata los 3 mutantes**
-(en `Cell(1)+Cell(1)` o `Cell(2)+Cell(2)`).
+**Validación ejecutando:** se cumple en el original para valores 2, 4, 8, 16 y 32, y **mata los 2 mutantes**
+(en `Cell(2)+Cell(2)`).
 
 ---
 
@@ -189,18 +190,20 @@ tablero; `new Position(c, r)` solo sobrevive en tableros simétricos).
 
 ## Segunda ronda: aserciones refinadas
 
-Se corrió la herramienta sobre cada aserción refinada (`salidas/..._refinada_prompt_v1.txt`) y se verificó igual que antes
+Para el caso 1, esta sección usa la salida de los prompts actuales (`salidas/caso1_..._refinada.txt`).
+
+En los casos 2 y 3 se corrió la herramienta sobre cada aserción refinada (`salidas/..._refinada_prompt_v1.txt`) y se verificó igual que antes
 (`verificacion/resultados_mutantes.txt` incluye los mutantes y escenarios nuevos).
 
 ### Caso 1: `Cell.mergeWith` con `result != null && this.value == other.value && this.value > 0 && result.value == 2 * this.value`
 
-**Aserción demasiado fuerte: hallazgo real.** El LLM propuso `new Cell(1073741824)` (2^30, el mayor valor válido)
-fusionada con otra igual. Se ejecutó con JUnit y el test falla como predijo: `a.canMergeWith(b)` es `true`, pero
-`mergeWith` calcula `this.value * 2`, que desborda a `-2147483648`, y el constructor lanza
-`IllegalArgumentException: Cell value cannot be negative or not a power of two: -2147483648`.
+**Aserción demasiado fuerte:** sin tests de retorno normal. El LLM señaló como caso límite `2^30 + 2^30`, que lanza una
+excepción. Se ejecutó con JUnit (`verificacion/tests_del_llm/CellMergeOverflowTest.java`, propuesto por el LLM en una
+corrida anterior): `a.canMergeWith(b)` es `true`, pero `mergeWith` calcula `this.value * 2`, que desborda a
+`-2147483648`, y el constructor lanza `IllegalArgumentException`.
 
 Cómo interpretarlo (es una decisión del usuario):
-- El LLM lo rotuló "aserción demasiado fuerte", pero eso es discutible. Una postcondición describe lo que vale
+- El LLM lo clasificó como excepción y no como violación, que es lo correcto: una postcondición describe lo que vale
   **cuando el método retorna**, y aquí no hay retorno: ninguna llamada que termine normalmente viola la aserción.
   Lo que no se cumple es el comportamiento excepcional: el Javadoc de `mergeWith` dice que lanza
   `IllegalArgumentException` solo si las celdas no se pueden fusionar, y aquí sí se pueden.
@@ -208,7 +211,7 @@ Cómo interpretarlo (es una decisión del usuario):
   2^29); (b) corregir el programa para detectar el desbordamiento y lanzar una excepción con un mensaje claro; o
   (c) dejarlo así, porque 2^30 no se alcanza en partidas normales (en un tablero 4x4 el máximo teórico es 2^17).
 
-**Aserción demasiado débil: "No encontré mutantes no matados".** Se contrastó con mutantes propios de `mergeWith`:
+**Aserción demasiado débil:** no encontró mutantes. Se contrastó con mutantes propios de `mergeWith`:
 
 | Mutante propio | Resultado |
 |---|---|
@@ -217,8 +220,7 @@ Cómo interpretarlo (es una decisión del usuario):
 | `this.value + other.value` en lugar de `this.value * 2` | equivalente (los valores son iguales) |
 
 La conclusión del LLM es consistente: con la aserción refinada no sobrevive ningún mutante no equivalente de los
-probados. La "aserción más fuerte" que sugiere igualmente (`result != this`, `result.repOK()`) no agrega nada:
-son propiedades que ya se cumplen siempre.
+probados.
 
 **Corrección propuesta para el programa (decisión tomada: proponerla, no aplicarla).** El desbordamiento es un
 defecto de comportamiento excepcional, así que la propuesta es corregir `Cell.mergeWith`, no debilitar la
@@ -234,7 +236,7 @@ aserción. El parche (`docs/casos/propuestas/Cell_mergeWith_overflow.patch`) cam
 
 Verificado ejecutando, sobre una copia (el proyecto original no se modificó):
 - El parche **aplica limpio** sobre `Cell.java` del proyecto.
-- Los **tests existentes siguen pasando**: `BoardTest` 47/47 y `CellTest` 22/22.
+- Los **tests existentes siguen pasando**: `BoardTest` 47/47 y `CellTest` 23/23.
 - El comportamiento normal no cambia, y con `2^30 + 2^30` ahora se lanza `ArithmeticException("integer overflow")`
   en lugar de la `IllegalArgumentException` con el mensaje engañoso sobre valores negativos.
 - Se agregó `docs/casos/propuestas/CellMergeOverflowFixTest.java` (3 tests): **pasan con el parche y el de
@@ -279,36 +281,30 @@ pero eso vale para `Board(int, IRandom)`, no para `Board(int, String)`.
 
 ### Qué muestra la segunda ronda
 Con los prompts v1, tras refinar, la herramienta pareció dejar de encontrar debilidades dentro del alcance de cada
-aserción: lo que reportaba era ruido de alcance (8 de 15 mutantes) y, en el caso 1, un caso borde genuino. **La
-tercera ronda mostró que esa conclusión era optimista**: en el caso 2 el ruido tapaba una debilidad real.
+aserción: lo que reportaba en los casos 2 y 3 era ruido de alcance. **La tercera ronda mostró que esa conclusión era
+optimista**: en el caso 2 el ruido tapaba una debilidad real.
 
 ---
 
 ## Tercera ronda: prompts mejorados (`prompt_v2`)
 
-Se repitieron las seis corridas con los prompts nuevos (`salidas/..._original.txt` y `salidas/..._refinada.txt`; las de
-las rondas 1 y 2 quedaron como `..._prompt_v1.txt`). Mismo modelo (`nemotron-3.5-super-vl:free`).
+Se corrieron los tres casos con los prompts nuevos (`salidas/..._original.txt` y `salidas/..._refinada.txt`). Mismo
+modelo (`nemotron-3.5-super-vl:free`).
 
 ### Comparación
 
-| Indicador | Prompts v1 (rondas 1 y 2) | Prompts v2 (ronda 3) |
+| Indicador | Prompts v1 (casos 2 y 3) | Prompts v2 (los tres casos) |
 |---|---|---|
-| Tests propuestos / confirmados al ejecutarlos | 3 / 3 | 4 / 4 |
-| Estilo de los tests | mixto (`assertFalse` en unos, `assertTrue` en otros) | uno solo: `assertTrue` sobre la aserción, falla si se viola (4 de 4) |
-| Mutantes propuestos | 15 | 12 |
+| Tests propuestos / confirmados al ejecutarlos | 1 / 1 | 4 / 4 |
+| Mutantes propuestos | 12 | 12 |
 | Mutantes fuera del alcance de la aserción | **8** | **0** |
 | Mutantes equivalentes | 1 | 0 |
-| Entradas testigo que muestran la diferencia dicha | 11 de 15 | **12 de 12** |
-| Sugerencias de cambio sin haber encontrado nada | varias | ninguna |
-| Clasificación del desbordamiento de `Cell` | "aserción demasiado fuerte" (discutible) | "no es una violación de postcondición de retorno normal" |
+| Entradas testigo que muestran la diferencia dicha | 8 de 12 | **12 de 12** |
+
+Los dos grupos no cubren los mismos casos. Restringiendo v2 a los casos 2 y 3: 10 mutantes, 0 fuera de alcance.
 
 ### Caso 1: `Cell.mergeWith`
-- **Aserción original:** 2 tests (8+8 y 16+16), ambos **fallan** al ejecutarlos, es decir, confirman la violación. 2 mutantes
-  (`* 4` y `v == 1 ? 4 : v * 2`), los mismos de la ronda 1, con testigos correctos. Sugiere
-  `result.value == 2 * this.value`: la misma aserción refinada.
-- **Aserción refinada:** "No encontré tests" y "No encontré mutantes". Sobre el desbordamiento con `2^30` dice
-  que lanza excepción antes de retornar y por lo tanto no viola una postcondición de retorno normal: es la lectura
-  correcta (ver ronda 2). No sugiere cambios, como corresponde.
+- Los resultados de ambas aserciones son los descritos arriba. Con la refinada no sugiere cambios, como corresponde.
 
 ### Caso 2: `Board.getScore`: una debilidad real que las rondas anteriores no vieron
 - **Aserción original:** 2 tests con tablero 4x4 y `moveLeft()`: puntaje 2048 y 4096, ambos **fallan** al ejecutarlos (confirmados).
@@ -365,55 +361,49 @@ del orden de iteración del `HashSet`**, que no forma parte de ningún contrato.
 
 ## Evaluación de la herramienta
 
-Lo que sigue describe la versión v1 de los prompts (rondas 1 y 2); el efecto de las mejoras está medido en la tercera ronda.
+Lo que sigue describe la versión v1 de los prompts en los casos 2 y 3; el efecto de las mejoras está medido en la tercera ronda.
 
 **Lo que funcionó**
-- Los tests propuestos para aserciones fuertes fueron correctos (3 de 3 en la primera ronda) y dieron con la
-  causa (sobreajuste de Daikon, acumulación de puntaje).
+- El test propuesto para la aserción fuerte del caso 2 fue correcto y dio con la causa (acumulación de puntaje).
 - Cuando no había nada que reportar (falsos positivos del caso 3 en ambas rondas, del caso 2 en la segunda), no
   inventó violaciones.
-- En la segunda ronda encontró un caso borde real (desbordamiento en `Cell`) que no se había considerado.
-- En el caso 1, las dos consultas independientes convergieron en la misma aserción refinada.
-- Los mutantes eran, en su gran mayoría, cambios plausibles que sí alteran el comportamiento (14 de 15).
+- Los mutantes eran, en su gran mayoría, cambios plausibles que sí alteran el comportamiento (11 de 12).
 
 **Lo que falló o requiere cuidado**
-- **Falsa alarma por alcance, repetida:** 8 de 15 mutantes cambian un método distinto del que describe la aserción
+- **Falsa alarma por alcance, repetida:** 8 de 12 mutantes cambian un método distinto del que describe la aserción
   (caso 2 en las dos rondas, caso 3 en la segunda). Sin verificar, un usuario podría concluir erróneamente que la
   aserción está subespecificada.
 - **Afirmaciones falsas dichas con certeza:** un mutante equivalente presentado como cambio de comportamiento
   (`score = 10`); una entrada inválida (`Board(1,"5")`) usada como testigo.
 - **Confusión de constructores:** dos testigos no muestran la diferencia que dicen mostrar (caso 3, 2.ª ronda).
-  En total, 4 de 15 testigos de mutantes están mal (1 en la primera ronda y 3 en la segunda).
-- **Rótulos discutibles:** el desbordamiento de `Cell` se etiqueta "aserción demasiado fuerte" cuando es más bien
-  un tema de comportamiento excepcional o de programa.
-- **Sugerencias que no corresponden:** propone "aserciones más fuertes" aun cuando no encontró debilidad (caso 1)
-  o sobre otros métodos (casos 2 y 3).
-- **Estilo de test inconsistente:** a veces el test pasa cuando la aserción se viola (`assertFalse`), a veces falla.
+  En total, 4 de 12 testigos de mutantes están mal.
+- **Sugerencias que no corresponden:** propone "aserciones más fuertes" sobre otros métodos (casos 2 y 3).
 - Sin ejecución no hay garantía: todo esto se supo porque se verificó a mano.
 
 **Mejoras aplicadas a los prompts (`oasis/prompts.py`)**, a partir de lo observado:
-1. Los mutantes deben cambiar **solo el método** del que habla la aserción (evidencia: 8 de 15 mutantes fuera de alcance).
+1. Los mutantes deben cambiar **solo el método** del que habla la aserción (evidencia: 8 de 12 mutantes fuera de alcance).
 2. Las entradas deben respetar los invariantes, indicar el constructor o método exacto y ejercitar la línea mutada
-   (evidencia: testigos inválidos o que no muestran la diferencia, 4 de 15).
+   (evidencia: testigos inválidos o que no muestran la diferencia, 4 de 12).
 3. Los tests de violación deben **fallar** cuando la aserción se viola, sin invertirla con `assertFalse` (estilo único).
 4. Los mutantes no deben ser equivalentes: hay que comprobar que el resultado cambia (evidencia: `score = 10`).
 5. Si el test falla porque el método lanza una excepción en lugar de retornar, hay que decirlo (una postcondición
-   describe solo los retornos normales; evidencia: el rótulo del desbordamiento de `Cell`).
-6. Solo se sugiere una aserción nueva si se encontró algo (evidencia: sugerencias sin hallazgo en los casos 1, 2 y 3).
+   describe solo los retornos normales).
+6. Solo se sugiere una aserción nueva si se encontró algo (evidencia: sugerencias sin hallazgo en los casos 2 y 3).
+
+Las reglas 3 y 5 surgieron de corridas preliminares cuyas salidas no se conservan.
 
 Un test automático (`test_prompts_contienen_las_reglas_de_calidad`) comprueba que las reglas estén en los prompts.
 Su efecto se midió en la tercera ronda (ver arriba), con las salvedades indicadas allí.
 
 ## Limitaciones
 
-- Una corrida por caso y por ronda (tres rondas) y un solo modelo (`nemotron-3.5-super-vl:free`, no Ultra, por la caída
+- Una corrida por caso y por ronda y un solo modelo (`nemotron-3.5-super-vl:free`, no Ultra, por la caída
   del proveedor). Con otro modelo o corrida los hallazgos pueden variar.
 - **La herramienta cambió entre rondas.** Para evitar respuestas vacías por agotamiento de tokens se subió el
   presupuesto y se agregó a los prompts "limita la búsqueda: si no encuentras ninguno, responde que no encontraste".
-  Según las horas de modificación de los archivos, las corridas refinadas de los casos 1 y 3 usaron el prompt nuevo
-  y la del caso 2 el anterior. La frase puede empujar al LLM a responder "no encontré"; por eso la conclusión
-  "sin mutantes" del caso 1 se contrastó con mutantes propios. Para la tercera ronda se mejoraron los prompts a partir
-  de las fallas de las dos primeras sobre estos mismos tres casos, así que la mejora no es una validación independiente.
+  La frase puede empujar al LLM a responder "no encontré"; por eso la conclusión "sin mutantes" del caso 1 se
+  contrastó con mutantes propios. Los prompts se mejoraron a partir de fallas observadas sobre estos mismos tres casos,
+  así que la mejora no es una validación independiente.
 - Solo tres contratos de dos clases; los contratos se tradujeron a mano de la sintaxis de Daikon.
 - La validación de los refinamientos es empírica (entradas concretas), no una demostración de corrección.
 - Los refinamientos son los que surgieron del feedback y se validaron; la decisión final de adoptarlos es del
@@ -440,6 +430,9 @@ $env:OASIS_MODEL="nvidia/nemotron-3.5-super-vl:free"
 .\docs\casos\correr_casos.ps1   # corre original y refinada; salta las salidas ya guardadas (borrar el archivo para repetir)
 
 # Verificación de mutantes (sin LLM; necesita JDK y el proyecto de 2048)
+$env:PROYECTO="ruta\al\reliable-2048-mai-becerra"
+$env:JDK_JAVAC_OPTIONS="-encoding utf-8"   # necesario con JDK anterior al 18 en Windows
+$env:PYTHONIOENCODING="utf-8"
 python docs\casos\verificacion\mutar.py
 ```
 
