@@ -1,50 +1,76 @@
 # simple-OASIs
 
-Versión sencilla de OASIs: dado un programa y una aserción (oráculo), consulta a un LLM para generar
-**feedback** que ayude al usuario a refinar la aserción. La herramienta nunca modifica la aserción: la
-decisión final es del usuario. **No se ejecuta código**: el LLM razona leyéndolo.
+## Preparar la terminal
 
-## Uso
+Antes de la defensa, abrí Bash en el proyecto y creá la carpeta para las salidas. Podés repetir las pruebas sin borrar nada. Cada corrida reemplaza su archivo en `resultados-defensa/`.
 
+```bash
+cd ~/0_Workspace/seminario_cs_comp/Practica/simple-OASIs/simple-OASIs && mkdir -p resultados-defensa && set -o pipefail
 ```
-python -m pip install -r requirements.txt
-$env:OPENROUTER_API_KEY="sk-or-..."      # PowerShell
-python -m oasis examples/clamp.py "result > lo"
+resultado en: `resultados-defensa/`
+
+Prepará el entorno si es la primera vez en esta máquina.
+
+```bash
+python3 -m venv .venv && .venv/bin/python -m pip install -r requirements.txt
 ```
+resultado en: `.venv/`
 
-Solo dos argumentos: el archivo del programa y la aserción. Siempre se hacen las dos consultas:
+Dejá cargada la clave antes de empezar. Pegala desde tu archivo cuando Bash la pida y mantené abierta esa terminal.
 
-| Problema de la aserción | Qué pide la herramienta al LLM |
-|---|---|
-| Demasiado **fuerte** (falso positivo) | **Tests** que violen la aserción, con traza y si el culpable es el programa o la aserción |
-| Demasiado **débil** (falso negativo) | **Mutantes** del programa que la aserción **no mata**, con una entrada donde difieren del original |
-
-La respuesta del LLM se imprime tal cual, seguida de una nota recordando que nada fue ejecutado.
-
-## Casos de estudio
-
-Aplicación a contratos de Daikon del proyecto 2048 (Java), con verificación ejecutada y resultados: [`docs/casos/casos_de_estudio.md`](docs/casos/casos_de_estudio.md).
-
-## Configuración (variables de entorno)
-
-- `OPENROUTER_API_KEY`: obligatoria.
-- `OASIS_MODEL`: opcional. Por defecto `nvidia/nemotron-3-ultra-550b-a55b:free` (Nemotron 3 Ultra,
-  variante gratuita de OpenRouter). La versión de pago es el mismo id sin `:free`.
-
-## Estructura
-
-- `oasis/cli.py`: lee los argumentos, hace las dos consultas e imprime.
-- `oasis/prompts.py`: los dos prompts (aserción muy fuerte / muy débil).
-- `oasis/llm.py`: cliente OpenAI-compatible apuntando a OpenRouter.
-
-## Limitaciones
-
-- Como nada se ejecuta, las trazas y resultados del LLM pueden ser incorrectos: hay que verificarlos.
-- La variante gratuita puede devolver error 429 por límite de uso.
-
-## Tests
-
+```bash
+read -rsp 'Clave de OpenRouter: ' OPENROUTER_API_KEY; printf '\n'; export OPENROUTER_API_KEY
 ```
-python -m unittest discover -s tests -t . -v
+resultado en: `OPENROUTER_API_KEY` (variable de esta terminal)
+
+## Correr las pruebas
+
+### Probar la herramienta sin conexión
+
+```bash
+.venv/bin/python -m unittest discover -s tests -t . -v 2>&1 | tee resultados-defensa/tests.txt
 ```
-(usan un LLM falso; no necesitan red ni API key).
+resultado en: `resultados-defensa/tests.txt`
+
+En el ensayo pasaron las cuatro pruebas. Los mensajes de argumentos inválidos son parte del test de la línea de comandos. Al final debe aparecer `OK`.
+
+### Analizar la fusión de dos fichas
+
+```bash
+.venv/bin/python -m oasis docs/casos/Cell.java \
+    'Postcondicion de Cell.mergeWith(Cell other), contrato inferido por Daikon: result != null && this.value == other.value && (this.value == 2 || this.value == 4) && (result.value == 4 || result.value == 8) && this.value < result.value' | tee resultados-defensa/mergeWith.txt
+```
+resultado en: `resultados-defensa/mergeWith.txt`
+
+En el estudio, simple-OASIs propuso fusionar dos fichas de 8. JUnit confirmó que devuelven 16 y que el contrato de Daikon rechaza esa jugada válida. El equipo cambió la condición para exigir el doble del valor de entrada.
+
+### Analizar la lectura del puntaje
+
+```bash
+.venv/bin/python -m oasis docs/casos/Board.java \
+    'Postcondicion de Board.getScore(): result == this.score && result >= 0' | tee resultados-defensa/getScore.txt
+```
+resultado en: `resultados-defensa/getScore.txt`
+
+El modelo propuso `return ++this.score`. En la prueba con un tablero nuevo, el puntaje pasó de 0 a 1 al leerlo. La aserción aceptó el 1. Al exigir que el puntaje conserve su valor anterior, la prueba detectó el mutante.
+
+### Analizar las posiciones vacías
+
+```bash
+.venv/bin/python -m oasis docs/casos/Board.java \
+    'Postcondicion de Board.getEmptyPositions(), contrato inferido por Daikon: result != null && result.getClass() == java.util.HashSet.class' | tee resultados-defensa/getEmptyPositions.txt
+```
+resultado en: `resultados-defensa/getEmptyPositions.txt`
+
+El modelo propuso intercambiar fila y columna. En la prueba con el tablero `0,2;0,0`, el mutante devolvió (0,1) en lugar de (1,0). El resultado seguía siendo un HashSet. Comparar sus posiciones con las casillas vacías permitió detectar el error.
+
+Las consultas en vivo pueden dar otros ejemplos. Las respuestas del estudio están en `docs/casos/salidas/` y la verificación en Java está documentada en `docs/casos/casos_de_estudio.md`.
+
+## Probar clamp (opcional)
+
+Ejemplo corto en Python. En el ensayo, `clamp(0, 5, 10)` devolvió 5 y la aserción `result > lo` rechazó ese resultado correcto.
+
+```bash
+.venv/bin/python -m oasis examples/clamp.py 'result > lo' | tee resultados-defensa/clamp.txt
+```
+resultado en: `resultados-defensa/clamp.txt`
