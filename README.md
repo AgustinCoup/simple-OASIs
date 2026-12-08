@@ -2,12 +2,12 @@
 
 ## Preparar la terminal
 
-Antes de la defensa, abrí Bash en el proyecto y creá la carpeta para las salidas. Podés repetir las pruebas sin borrar nada. Cada corrida reemplaza su archivo en `resultados-defensa/`.
+Antes de la defensa, abrí Bash en el proyecto. Podés repetir las pruebas sin borrar nada. Cada corrida reemplaza su archivo en `resultados-defensa/`.
 
 ```bash
-cd ~/0_Workspace/seminario_cs_comp/Practica/simple-OASIs/simple-OASIs && mkdir -p resultados-defensa && set -o pipefail
+cd ~/0_Workspace/seminario_cs_comp/Practica/simple-OASIs/simple-OASIs && set -o pipefail
 ```
-resultado en: `resultados-defensa/`
+resultado en: `~/0_Workspace/seminario_cs_comp/Practica/simple-OASIs/simple-OASIs/`
 
 Prepará el entorno si es la primera vez en esta máquina.
 
@@ -28,6 +28,7 @@ resultado en: `OPENROUTER_API_KEY` (variable de esta terminal)
 ### Probar la herramienta sin conexión
 
 ```bash
+mkdir -p resultados-defensa &&
 .venv/bin/python -m unittest discover -s tests -t . -v 2>&1 | tee resultados-defensa/tests.txt
 ```
 resultado en: `resultados-defensa/tests.txt`
@@ -37,6 +38,7 @@ En el ensayo pasaron las cuatro pruebas. Los mensajes de argumentos inválidos s
 ### Analizar la fusión de dos fichas
 
 ```bash
+mkdir -p resultados-defensa &&
 .venv/bin/python -m oasis docs/casos/Cell.java \
     'Postcondicion de Cell.mergeWith(Cell other), contrato inferido por Daikon: result != null && this.value == other.value && (this.value == 2 || this.value == 4) && (result.value == 4 || result.value == 8) && this.value < result.value' | tee resultados-defensa/mergeWith.txt
 ```
@@ -47,6 +49,7 @@ En el estudio, simple-OASIs propuso fusionar dos fichas de 8. JUnit confirmó qu
 ### Analizar la lectura del puntaje
 
 ```bash
+mkdir -p resultados-defensa &&
 .venv/bin/python -m oasis docs/casos/Board.java \
     'Postcondicion de Board.getScore(): result == this.score && result >= 0' | tee resultados-defensa/getScore.txt
 ```
@@ -57,6 +60,7 @@ El modelo propuso `return ++this.score`. En la prueba con un tablero nuevo, el p
 ### Analizar las posiciones vacías
 
 ```bash
+mkdir -p resultados-defensa &&
 .venv/bin/python -m oasis docs/casos/Board.java \
     'Postcondicion de Board.getEmptyPositions(), contrato inferido por Daikon: result != null && result.getClass() == java.util.HashSet.class' | tee resultados-defensa/getEmptyPositions.txt
 ```
@@ -71,6 +75,7 @@ Las consultas en vivo pueden dar otros ejemplos. Las respuestas del estudio est�
 Ejemplo corto en Python. En el ensayo, `clamp(0, 5, 10)` devolvió 5 y la aserción `result > lo` rechazó ese resultado correcto.
 
 ```bash
+mkdir -p resultados-defensa &&
 .venv/bin/python -m oasis examples/clamp.py 'result > lo' | tee resultados-defensa/clamp.txt
 ```
 resultado en: `resultados-defensa/clamp.txt`
