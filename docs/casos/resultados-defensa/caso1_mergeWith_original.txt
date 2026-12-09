@@ -1,0 +1,130 @@
+Aserción: Postcondicion de Cell.mergeWith(Cell other), contrato inferido por Daikon: result != null && this.value == other.value && (this.value == 2 || this.value == 4) && (result.value == 4 || result.value == 8) && this.value < result.value
+
+== Posible aserción demasiado FUERTE (tests que la violan) ==
+La aserción es demasiado fuerte: restringe `mergeWith` a solo valores 2 y 4, pero el programa permite fusionar cualquier potencia de dos > 1 (8, 16, 32, ...).
+
+### Test 1: Fusionar dos celdas con valor 8
+
+```java
+package ar.edu.unrc.game2048;
+
+import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.*;
+
+class CellMergeWithTest {
+
+    @Test
+    void mergeWith_value8_violatesDaikonPostcondition() {
+        Cell a = new Cell(8);
+        Cell b = new Cell(8);
+        Cell result = a.mergeWith(b);
+
+        // Postcondición inferida por Daikon
+        boolean daikonPost = result != null
+            && a.getValue() == b.getValue()
+            && (a.getValue() == 2 || a.getValue() == 4)
+            && (result.getValue() == 4 || result.getValue() == 8)
+            && a.getValue() < result.getValue();
+
+        assertTrue(daikonPost, "La postcondición de Daikon debería cumplirse");
+    }
+}
+```
+
+**Resultado del programa:** `result` es una `Cell` con valor 16 (8 * 2). El método retorna normalmente.
+
+**Por qué viola la aserción:** `a.getValue() == 8`, por lo que `(a.getValue() == 2 || a.getValue() == 4)` es `false`. También `result.getValue() == 16`, por lo que `(result.getValue() == 4 || result.getValue() == 8)` es `false`.
+
+**Diagnóstico:** La aserción es demasiado fuerte (falso positivo). El programa funciona correctamente según su especificación.
+
+---
+
+### Test 2: Fusionar dos celdas con valor 16
+
+```java
+package ar.edu.unrc.game2048;
+
+import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.*;
+
+class CellMergeWithTest {
+
+    @Test
+    void mergeWith_value16_violatesDaikonPostcondition() {
+        Cell a = new Cell(16);
+        Cell b = new Cell(16);
+        Cell result = a.mergeWith(b);
+
+        boolean daikonPost = result != null
+            && a.getValue() == b.getValue()
+            && (a.getValue() == 2 || a.getValue() == 4)
+            && (result.getValue() == 4 || result.getValue() == 8)
+            && a.getValue() < result.getValue();
+
+        assertTrue(daikonPost, "La postcondición de Daikon debería cumplirse");
+    }
+}
+```
+
+**Resultado del programa:** `result` es una `Cell` con valor 32. El método retorna normalmente.
+
+**Por qué viola la aserción:** `a.getValue() == 16` y `result.getValue() == 32`, violando las mismas cláusulas que el test anterior.
+
+**Diagnóstico:** La aserción es demasiado fuerte (falso positivo).
+
+---
+
+### Aserción más débil (correcta)
+
+```java
+// Postcondición correcta para Cell.mergeWith(Cell other)
+result != null
+&& this.value == other.value
+&& this.value > 0
+&& result.value == this.value * 2
+&& this.value < result.value
+```
+
+== Posible aserción demasiado DÉBIL (mutantes que no mata) ==
+### Mutante 1: Factor de multiplicación incorrecto para valor 2
+**Cambio en `mergeWith`:**
+```java
+// Original: return new Cell(this.value * 2);
+return new Cell(this.value * (this.value == 2 ? 4 : 2));
+```
+**Entrada testigo:** `new Cell(2).mergeWith(new Cell(2))`
+- Original devuelve `Cell(4)`, mutante devuelve `Cell(8)`.
+- **Por qué la aserción pasa en ambos:** La aserción permite `result.value == 4 || result.value == 8` cuando `this.value == 2`. Ambos valores (4 y 8) satisfacen la disyunción y `this.value < result.value` (2<4 y 2<8).
+
+### Mutante 2: Límite inferior artificial en el resultado
+**Cambio en `mergeWith`:**
+```java
+// Original: return new Cell(this.value * 2);
+return new Cell(Math.max(this.value * 2, 8));
+```
+**Entrada testigo:** `new Cell(2).mergeWith(new Cell(2))`
+- Original devuelve `Cell(4)`, mutante devuelve `Cell(8)`.
+- **Por qué la aserción pasa en ambos:** `Math.max(4, 8)` produce 8, que está en `{4, 8}` permitidos por la aserción para `this.value == 2`. Se cumple `2 < 8`.
+
+### Mutante 3: Suma espuria para valor 2
+**Cambio en `mergeWith`:**
+```java
+// Original: return new Cell(this.value * 2);
+return new Cell(this.value * 2 + (this.value == 2 ? 4 : 0));
+```
+**Entrada testigo:** `new Cell(2).mergeWith(new Cell(2))`
+- Original devuelve `Cell(4)`, mutante devuelve `Cell(8)` (4+4).
+- **Por qué la aserción pasa en ambos:** El resultado 8 está en `{4, 8}` y `2 < 8` se cumple. La aserción no restringe el resultado a ser exactamente el doble.
+
+---
+
+### Aserción más fuerte propuesta
+```java
+result != null 
+&& this.value == other.value 
+&& !this.isEmpty() 
+&& result.value == this.value * 2
+```
+Esta aserción exige que el resultado sea **exactamente el doble** del valor de entrada (para cualquier potencia de dos válida), eliminando la holgura que permitía 4 u 8 indistintamente para la entrada 2.
+
+Nota: el LLM razona sobre el código sin ejecutarlo; verificá estos resultados antes de decidir. La decisión de refinar la aserción es tuya.
