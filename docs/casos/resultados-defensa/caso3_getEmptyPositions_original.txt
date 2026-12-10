@@ -1,0 +1,101 @@
+Aserción: Postcondicion de Board.getEmptyPositions(), contrato inferido por Daikon: result != null && result.getClass() == java.util.HashSet.class
+
+== Posible aserción demasiado FUERTE (tests que la violan) ==
+No encontré ningún test que haga fallar la aserción con la implementación actual.
+
+**Análisis:**
+El método `getEmptyPositions()` siempre ejecuta:
+```java
+Set<Position> empty = new HashSet<>();
+// ... añade elementos ...
+return empty;
+```
+Por tanto, el resultado nunca es `null` y su clase concreta es siempre `java.util.HashSet`. La aserción `result != null && result.getClass() == java.util.HashSet.class` se cumple en todos los casos (tablero vacío, lleno, parcialmente lleno, copiado, etc.).
+
+La aserción es **demasiado fuerte** en el sentido de que fija un detalle de implementación (`HashSet` concreto) en lugar de requerir solo el contrato de interfaz (`Set`), pero con el código actual no hay ninguna entrada válida que la viole.
+
+== Posible aserción demasiado DÉBIL (mutantes que no mata) ==
+### Mutante 1: Retorno prematuro (solo la primera posición vacía)
+
+**Cambio en `getEmptyPositions()`:**
+```java
+public Set<Position> getEmptyPositions() {
+    Set<Position> empty = new HashSet<>();
+    for (int r = 0; r < size; r++) {
+        for (int c = 0; c < size; c++) {
+            if (grid[r][c].isEmpty()) {
+                empty.add(new Position(r, c));
+                return empty;  // ← MUTACIÓN: retorno inmediato
+            }
+        }
+    }
+    return empty;
+}
+```
+
+**Entrada testigo:** `new Board()` (tablero 4×4 por defecto con 2 fichas y 14 celdas vacías).
+
+**Resultado original:** `HashSet` con 14 posiciones (todas las vacías).  
+**Resultado mutante:** `HashSet` con 1 posición (la primera vacía hallada, p.ej. `(0,0)` si no está ocupada).  
+**Por qué la aserción no mata:** Ambos devuelven una instancia no nula de `java.util.HashSet`; la aserción solo comprueba tipo y nulidad, no cardinalidad ni contenido.
+
+---
+
+### Mutante 2: Devuelve todas las posiciones (ignora `isEmpty()`)
+
+**Cambio en `getEmptyPositions()`:**
+```java
+public Set<Position> getEmptyPositions() {
+    Set<Position> empty = new HashSet<>();
+    for (int r = 0; r < size; r++) {
+        for (int c = 0; c < size; c++) {
+            // if (grid[r][c].isEmpty()) {  ← MUTACIÓN: condición eliminada
+                empty.add(new Position(r, c));
+            // }
+        }
+    }
+    return empty;
+}
+```
+
+**Entrada testigo:** `new Board()` (14 vacías, 2 ocupadas).
+
+**Resultado original:** 14 posiciones.  
+**Resultado mutante:** 16 posiciones (todas las celdas del tablero).  
+**Por qué la aserción no mata:** El tipo de retorno sigue siendo `HashSet` no nulo.
+
+---
+
+### Mutante 3: Devuelve siempre conjunto vacío
+
+**Cambio en `getEmptyPositions()`:**
+```java
+public Set<Position> getEmptyPositions() {
+    return new HashSet<>();  // ← MUTACIÓN: cuerpo reemplazado
+}
+```
+
+**Entrada testigo:** `new Board()` (tablero con celdas vacías).
+
+**Resultado original:** Conjunto no vacío (14 elementos).  
+**Resultado mutante:** Conjunto vacío (0 elementos).  
+**Por qué la aserción no mata:** `new HashSet<>()` cumple `result != null && result.getClass() == HashSet.class`.
+
+---
+
+### Aserción más fuerte propuesta
+
+```java
+// Postcondición reforzada para Board.getEmptyPositions()
+result != null 
+&& result.getClass() == java.util.HashSet.class
+&& result.size() == (/* número real de celdas vacías en el tablero */)
+// Nota: el número exacto requiere recorrer grid; en contrato formal se expresaría como:
+// result.size() == (\num_of int r, c; 0 <= r < size && 0 <= c < size; grid[r][c].isEmpty())
+&& (\forall Position p; result.contains(p); 
+        p.row >= 0 && p.row < size && p.col >= 0 && p.col < size && grid[p.row][p.col].isEmpty())
+&& (\forall int r, c; 0 <= r < size && 0 <= c < size && grid[r][c].isEmpty(); 
+        result.contains(new Position(r, c)))
+```
+
+Nota: el LLM razona sobre el código sin ejecutarlo; verificá estos resultados antes de decidir. La decisión de refinar la aserción es tuya.

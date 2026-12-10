@@ -1,0 +1,133 @@
+Aserción: Postcondicion de Board.getScore(), contrato inferido por Daikon: result == this.score && result >= 0 && result < Board.WINNING_VALUE
+
+== Posible aserción demasiado FUERTE (tests que la violan) ==
+La aserción `result < Board.WINNING_VALUE` (i.e., `score < 2048`) es demasiado fuerte: el score aumenta al fusionar fichas y puede superar 2048 (p.ej., al fusionar dos 1024 se suma 2048 al score). El programa no limita el score; la condición de victoria es tener una ficha 2048, no el score.
+
+Aquí dos tests JUnit que violan la aserción:
+
+---
+
+### Test 1: Score alcanza exactamente WINNING_VALUE (2048)
+
+```java
+import org.junit.Test;
+import static org.junit.Assert.*;
+
+public class BoardScoreTest {
+
+    @Test
+    public void testGetScorePostconditionViolatedWhenScoreEqualsWinningValue() {
+        // Constructor usado: Board(int size, String setup)
+        // Tablero 4x4 con dos fichas 1024 en la columna 0; al mover UP se fusionan en 2048
+        String setup = "1024,0,0,0;1024,0,0,0;0,0,0,0;0,0,0,0";
+        Board board = new Board(4, setup);
+
+        board.moveUp(); // Fusiona 1024+1024 → 2048, score += 2048
+
+        int result = board.getScore(); // result == 2048
+        boolean postcondition = (result == board.getScore() && result >= 0 && result < Board.WINNING_VALUE);
+
+        // La aserción de Daikon falla porque 2048 < 2048 es falso
+        assertTrue(postcondition);
+    }
+}
+```
+
+**Resultado:** `board.getScore()` retorna `2048`.  
+**Por qué viola la aserción:** `result < Board.WINNING_VALUE` evalúa `2048 < 2048` → `false`.  
+**Causa:** La aserción es demasiado fuerte; el score puede ser ≥ 2048.
+
+---
+
+### Test 2: Score supera WINNING_VALUE (3072)
+
+```java
+import org.junit.Test;
+import static org.junit.Assert.*;
+
+public class BoardScoreTest {
+
+    @Test
+    public void testGetScorePostconditionViolatedWhenScoreExceedsWinningValue() {
+        // Constructor usado: Board(int size, String setup)
+        // Fila 0: dos pares fusionables (512+512 y 1024+1024). Al mover LEFT se fusionan ambos.
+        String setup = "512,512,1024,1024;0,0,0,0;0,0,0,0;0,0,0,0";
+        Board board = new Board(4, setup);
+
+        board.moveLeft(); // 512+512=1024 (+1024 score), 1024+1024=2048 (+2048 score) → total 3072
+
+        int result = board.getScore(); // result == 3072
+        boolean postcondition = (result == board.getScore() && result >= 0 && result < Board.WINNING_VALUE);
+
+        // La aserción de Daikon falla porque 3072 < 2048 es falso
+        assertTrue(postcondition);
+    }
+}
+```
+
+**Resultado:** `board.getScore()` retorna `3072`.  
+**Por qué viola la aserción:** `result < Board.WINNING_VALUE` evalúa `3072 < 2048` → `false`.  
+**Causa:** La aserción es demasiado fuerte; el score acumula valores de fusiones sucesivas.
+
+---
+
+### Conclusión
+Ambos tests fallan porque la postcondición inferida `result < Board.WINNING_VALUE` no se cumple en ejecuciones válidas. No es un bug del programa: el score no tiene cota superior en las reglas del 2048.
+
+**Aserción más débil (correcta):**
+```
+result == this.score && result >= 0
+```
+
+== Posible aserción demasiado DÉBIL (mutantes que no mata) ==
+**Mutante 1: Reseteo accidental del score a 0**
+```java
+// Cambio en getScore()
+public int getScore() {
+    score = 0;        // Línea añadida
+    return score;
+}
+```
+- **Entrada testigo**: Un tablero al que se han aplicado movimientos válidos (p.ej. `moveUp()`, `moveLeft()`) hasta acumular `score = 100` (alcanzable sumando fusiones: 64+32+4). Luego se llama a `getScore()`.
+- **Resultado original**: `100`, `score` final `100`.
+- **Resultado mutante**: `0`, `score` final `0`.
+- **Por qué la aserción no mata**: En ambos casos `result == this.score` (100==100 y 0==0), `result >= 0` y `result < 2048` se cumplen. La aserción solo observa el estado *post*, permitiendo que el mutante corrompa el campo.
+
+**Mutante 2: Corrupción a valor constante (42)**
+```java
+// Cambio en getScore()
+public int getScore() {
+    score = 42;       // Línea añadida
+    return score;
+}
+```
+- **Entrada testigo**: Mismo tablero con `score = 100`, llamada a `getScore()`.
+- **Resultado original**: `100`.
+- **Resultado mutante**: `42`.
+- **Por qué la aserción no mata**: `42 == 42`, `>=0`, `<2048`. La postcondición no vincula el resultado con el valor *previo* del campo (`@pre`), solo con el *posterior*.
+
+**Mutante 3: Halving del score (división entera por 2)**
+```java
+// Cambio en getScore()
+public int getScore() {
+    score = score / 2; // Línea mutada (era return score;)
+    return score;
+}
+```
+- **Entrada testigo**: Tablero con `score = 100`, llamada a `getScore()`.
+- **Resultado original**: `100`.
+- **Resultado mutante**: `50`.
+- **Por qué la aserción no mata**: `50 == 50`, `>=0`, `<2048`. Cualquier expresión que escriba en `score` un valor en `[0, 2047]` y lo devuelva satisface la aserción, aunque destruya la información real del score.
+
+---
+
+**Aserción más fuerte (especifica `@pre` y ausencia de efectos laterales):**
+```java
+// Requiere JML o similar para @pre; en Java puro usar variable ghost o contrato:
+// ensures \result == \old(score) && \result >= 0 && score == \old(score);
+// Daikon no infiere @pre; se debe escribir manualmente:
+/*@ ensures \result == \old(score) && \result >= 0 && score == \old(score); @*/
+public int getScore() { ... }
+```
+
+Nota: el LLM razona sobre el código sin ejecutarlo; verificá estos resultados antes de decidir. La decisión de refinar la aserción es tuya.
