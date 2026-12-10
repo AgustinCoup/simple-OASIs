@@ -3,7 +3,7 @@ import unittest
 from contextlib import redirect_stdout
 from pathlib import Path
 
-from oasis.cli import NOTE, main
+from oasis.cli import main
 
 CLAMP = str(Path(__file__).parent.parent / "examples" / "clamp.py")
 
@@ -35,7 +35,7 @@ class CliTest(unittest.TestCase):
             self.assertIn("def clamp", p)
             self.assertIn("result > lo", p)
         self.assertLess(out.index("RESPUESTA-FP"), out.index("RESPUESTA-FN"))
-        self.assertTrue(out.rstrip().endswith(NOTE))
+        self.assertTrue(out.rstrip().endswith("RESPUESTA-FN"))  # nada después de la respuesta
 
     def test_prompts_contienen_las_reglas_de_calidad(self):
         from oasis import prompts
@@ -47,6 +47,19 @@ class CliTest(unittest.TestCase):
         self.assertIn("No propongas mutantes de otros métodos", fn)
         self.assertIn("No debe ser equivalente", fn)      # mutantes no equivalentes
         self.assertIn("constructor o método exacto", fn)  # testigos que ejercitan el cambio
+
+    def test_prompts_piden_un_solo_artefacto_y_nada_mas(self):
+        from oasis import prompts
+        fp = prompts.fp_prompt("prog", "aserto")
+        fn = prompts.fn_prompt("prog", "aserto")
+        self.assertIn("UN SOLO TEST", fp)
+        self.assertIn("UN SOLO MUTANTE", fn)
+        for p in (fp, fn):
+            self.assertIn("únicamente un bloque de código", p)
+            self.assertIn("NINGUNO", p)  # salida cuando no hay contraejemplo
+            # sin explicaciones ni aserciones sugeridas: el refinamiento es del usuario
+            self.assertNotIn("sugiere", p)
+            self.assertNotIn("Para cada", p)
 
     def test_only_two_arguments(self):
         with self.assertRaises(SystemExit):

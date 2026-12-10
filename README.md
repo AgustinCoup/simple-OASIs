@@ -16,10 +16,10 @@ Solo dos argumentos: el archivo del programa y la aserción. Siempre se hacen la
 
 | Problema de la aserción | Qué pide la herramienta al LLM |
 |---|---|
-| Demasiado **fuerte** (falso positivo) | **Tests** que violen la aserción, con traza y si el culpable es el programa o la aserción |
-| Demasiado **débil** (falso negativo) | **Mutantes** del programa que la aserción **no mata**, con una entrada donde difieren del original |
+| Demasiado **fuerte** (falso positivo) | **Un test** que viole la aserción, o `NINGUNO` |
+| Demasiado **débil** (falso negativo) | **Un mutante** del programa que la aserción **no mata**, o `NINGUNO` |
 
-La respuesta del LLM se imprime tal cual, seguida de una nota recordando que nada fue ejecutado.
+Cada respuesta es solo código, sin explicaciones ni aserciones sugeridas. Se imprime tal cual.
 
 ## Casos de estudio
 
